@@ -1,0 +1,9 @@
+{
+  "name": "dietCheckins",
+  "version": "1.0.0",
+  "description": "会员饮食打卡与教练点评",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

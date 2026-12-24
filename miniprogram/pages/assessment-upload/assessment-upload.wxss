@@ -1,0 +1,23 @@
+.upload-page { min-height: 100vh; background: #F5F6F8; padding: 24rpx 32rpx 60rpx; box-sizing: border-box; }
+.tip { color: #666; font-size: 26rpx; line-height: 1.6; margin-bottom: 24rpx; }
+.photo-box { height: 400rpx; border: 2rpx dashed #B8C0CC; border-radius: 20rpx; background: #FFF; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+.photo-box.has-image { border-style: solid; background: #111; }
+.photo-box image { width: 100%; height: 100%; }
+.photo-icon { font-size: 72rpx; color: #00A868; line-height: 1; }
+.photo-title { font-size: 32rpx; font-weight: 600; margin-top: 20rpx; }
+.photo-desc { font-size: 24rpx; color: #888; margin-top: 10rpx; }
+.retake { text-align: right; color: #00A868; font-size: 26rpx; padding: 18rpx 0; }
+.form-card { background: #FFF; border-radius: 20rpx; padding: 8rpx 28rpx; }
+.field { padding: 26rpx 0; border-bottom: 1rpx solid #EEF0F3; }
+.field:last-child { border-bottom: none; }
+.label { display: block; font-size: 26rpx; color: #777; margin-bottom: 16rpx; }
+.input, .picker-value { height: 70rpx; line-height: 70rpx; font-size: 30rpx; }
+.textarea { width: 100%; height: 140rpx; font-size: 30rpx; }
+.submit-btn { margin-top: 36rpx; background: #00C97B; color: #FFF; border-radius: 16rpx; font-size: 32rpx; }
+.submit-btn[disabled] { opacity: .6; }
+.status-bar { margin-top: 20rpx; padding: 16rpx 20rpx; background: #EBF8F2; border-radius: 12rpx; color: #007A4D; font-size: 24rpx; line-height: 1.5; text-align: center; }
+.status-bar.error { background: #FFF0F0; color: #C62828; }
+.status-bar.success { background: #E8F8F0; color: #007A4D; }
+.result-actions { display: flex; gap: 20rpx; margin-top: 22rpx; }
+.secondary-btn { flex: 1; background: #FFF; color: #00A868; border: 1rpx solid #00C97B; border-radius: 14rpx; font-size: 28rpx; }
+.privacy { text-align: center; font-size: 22rpx; color: #999; margin-top: 22rpx; }

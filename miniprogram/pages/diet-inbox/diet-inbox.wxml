@@ -1,0 +1,22 @@
+<view class="inbox-page">
+  <view class="tip">查看会员最新饮食记录，给出简短、可执行的建议。</view>
+  <view class="empty" wx:if="{{records.length === 0}}">暂无饮食打卡。</view>
+  <view class="record" wx:for="{{records}}" wx:key="_id">
+    <view class="record-head"><text class="name">{{item.memberName}}</text><text class="date">{{item.date}} · {{item.meal}}</text></view>
+    <view class="content" wx:if="{{item.content}}">{{item.content}}</view>
+    <image wx:if="{{images[item._id]}}" class="photo" src="{{images[item._id]}}" data-id="{{item._id}}" bindtap="onPreview" mode="aspectFill" />
+    <view class="review" wx:if="{{item.reviewNote}}">我的点评：{{item.reviewNote}}</view>
+    <view class="review-btn" data-id="{{item._id}}" bindtap="onReview">写点评</view>
+  </view>
+
+  <view class="mask" wx:if="{{reviewId}}" bindtap="close">
+    <view class="panel" catchtap="noop">
+      <view class="panel-title">饮食点评</view>
+      <textarea class="input" value="{{reviewNote}}" maxlength="300" placeholder="例如：这餐蛋白质不错，晚餐再少一点主食。" bindinput="onInput" />
+      <view class="buttons">
+        <view class="btn" bindtap="close">取消</view>
+        <view class="btn primary" bindtap="save">保存</view>
+      </view>
+    </view>
+  </view>
+</view>

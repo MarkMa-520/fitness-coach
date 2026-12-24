@@ -1,0 +1,25 @@
+.inbox-page { min-height: 100vh; background: #F5F6F8; padding: 24rpx 32rpx 60rpx; box-sizing: border-box; }
+.summary { font-size: 26rpx; color: #777; margin-bottom: 22rpx; }
+.empty { background: #FFF; border-radius: 20rpx; padding: 90rpx 30rpx; text-align: center; }
+.empty-icon { font-size: 70rpx; color: #C8CED6; }
+.empty-title { font-size: 32rpx; font-weight: 600; margin-top: 20rpx; }
+.empty-desc { font-size: 25rpx; color: #888; margin-top: 12rpx; }
+.record { display: flex; gap: 24rpx; background: #FFF; border-radius: 20rpx; padding: 24rpx; margin-bottom: 22rpx; }
+.thumb { width: 180rpx; height: 220rpx; border-radius: 12rpx; background: #EEE; flex-shrink: 0; }
+.content { flex: 1; min-width: 0; }
+.name-row { display: flex; align-items: center; justify-content: space-between; }
+.name { font-size: 32rpx; font-weight: 600; }
+.status { font-size: 22rpx; color: #C17A00; background: #FFF4DE; padding: 6rpx 14rpx; border-radius: 30rpx; }
+/* 已处理用沉稳灰蓝，和「待查看」橙色区分；不用白色以免在白卡片上不可见 */
+.status.reviewed { color: #5A6B7C; background: #EDF1F5; }
+.meta { font-size: 24rpx; color: #777; margin-top: 12rpx; word-break: break-all; }
+.actions { display: flex; gap: 16rpx; margin-top: 20rpx; }
+.btn { min-width: 140rpx; padding: 12rpx 20rpx; border: 1rpx solid #DCE1E7; border-radius: 10rpx; text-align: center; font-size: 25rpx; color: #555; }
+.btn.primary { color: #FFF; background: #00C97B; border-color: #00C97B; }
+.btn.danger { color: #D32F2F; border-color: #F3C7C7; }
+.review-mask { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; z-index: 20; }
+.review-panel { width: 100%; background: #FFF; border-radius: 28rpx 28rpx 0 0; padding: 36rpx; box-sizing: border-box; }
+.review-title { font-size: 34rpx; font-weight: 600; margin-bottom: 26rpx; }
+.review-input { width: 100%; height: 180rpx; background: #F5F6F8; border-radius: 12rpx; padding: 20rpx; box-sizing: border-box; font-size: 28rpx; }
+.review-buttons { display: flex; gap: 20rpx; margin-top: 28rpx; }
+.review-buttons .btn { flex: 1; }

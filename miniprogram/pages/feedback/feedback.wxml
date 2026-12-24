@@ -1,0 +1,95 @@
+<!-- pages/feedback/feedback.wxml -->
+<view class="feedback-page">
+  <!-- 直接联系我 -->
+  <view class="contact-card">
+    <view class="contact-head">
+      <text class="contact-title">想直接找我？</text>
+      <text class="contact-sub">{{contactInfo.note}}</text>
+    </view>
+    <view class="contact-actions">
+      <button class="contact-btn primary" open-type="contact" session-from="{{isCoach ? 'coach' : 'member'}}">微信里直接聊</button>
+      <button class="contact-btn" wx:if="{{hasWechat}}" bindtap="onCopyWechat">复制微信号</button>
+      <button class="contact-btn" wx:if="{{hasPhone}}" bindtap="onCallPhone">拨打电话</button>
+    </view>
+    <view class="contact-id" wx:if="{{hasWechat}}">微信号：{{contactInfo.wechatId}}</view>
+    <view class="contact-id" wx:if="{{hasPhone}}">电话：{{contactInfo.phone}}</view>
+  </view>
+
+  <!-- 反馈表单 -->
+  <view class="form-card">
+    <view class="card-title">{{isCoach ? '反馈小程序问题 / 需求' : '说说你的建议或遇到的问题'}}</view>
+    <view class="type-row">
+      <view
+        class="type-chip {{type === item ? 'active' : ''}}"
+        wx:for="{{types}}"
+        wx:key="*this"
+        data-type="{{item}}"
+        bindtap="onTypeSelect"
+      >{{item}}</view>
+    </view>
+
+    <textarea
+      class="content-input"
+      value="{{content}}"
+      maxlength="500"
+      auto-height
+      placeholder="例如：希望训练计划能按周排期；或者某个页面点不动、数据没显示出来……写得越具体越好"
+      bindinput="onContentInput"
+    />
+    <view class="content-count">{{content.length}} / 500</view>
+
+    <input
+      class="contact-input"
+      value="{{contact}}"
+      maxlength="60"
+      placeholder="联系方式（选填）：微信号或手机号，方便回复你"
+      bindinput="onContactInput"
+    />
+
+    <button class="submit-btn" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submit">
+      提交反馈
+    </button>
+  </view>
+
+  <!-- 反馈列表 -->
+  <view class="list-head">
+    <text class="list-title">{{isCoach ? '收到的反馈' : '我提交的反馈'}}</text>
+    <text class="list-count" wx:if="{{isCoach && list.length > 0}}">待处理 {{pendingCount}} / 共 {{list.length}} 条</text>
+    <text class="list-count" wx:elif="{{!isCoach && list.length > 0}}">共 {{list.length}} 条</text>
+  </view>
+
+  <view class="list-empty" wx:if="{{!loading && list.length === 0}}">
+    {{isCoach ? '还没有收到反馈，会员在「我的 → 意见反馈」里提交后会出现在这里。' : '还没有提交过反馈。'}}
+  </view>
+
+  <view class="feedback-item" wx:for="{{list}}" wx:key="_id">
+    <view class="item-head">
+      <view class="item-tags">
+        <text class="tag type">{{item.type || '功能建议'}}</text>
+        <text class="tag {{item.resolved ? 'resolved' : 'pending'}}">{{item.statusText}}</text>
+      </view>
+      <text class="item-time">{{item.timeText}}</text>
+    </view>
+
+    <view class="item-submitter" wx:if="{{isCoach}}">
+      <text class="submitter-name">{{item.submitter || '用户'}}</text>
+      <text class="submitter-role">{{item.roleText}}</text>
+    </view>
+
+    <view class="item-content">{{item.content}}</view>
+
+    <view class="item-contact" wx:if="{{item.contact}}">
+      <text class="contact-text">联系方式：{{item.contact}}</text>
+      <text class="contact-copy" wx:if="{{isCoach}}" data-contact="{{item.contact}}" bindtap="onCopyContact">复制</text>
+    </view>
+    <view class="item-contact" wx:elif="{{isCoach}}">
+      <text class="contact-text muted">对方未留联系方式</text>
+    </view>
+
+    <view class="item-actions" wx:if="{{isCoach}}">
+      <view class="action-btn {{item.resolved ? '' : 'primary'}}" data-id="{{item._id}}" data-resolved="{{item.resolved}}" bindtap="onToggleStatus">
+        {{item.resolved ? '重新打开' : '标记已处理'}}
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,9 @@
+<!-- components/loading/loading.wxml -->
+<view class="loading {{fullscreen ? 'fullscreen' : ''}}" wx:if="{{visible}}">
+  <view class="spinner">
+    <view class="bounce bounce-1"></view>
+    <view class="bounce bounce-2"></view>
+    <view class="bounce bounce-3"></view>
+  </view>
+  <text class="loading-text" wx:if="{{text}}">{{text}}</text>
+</view>

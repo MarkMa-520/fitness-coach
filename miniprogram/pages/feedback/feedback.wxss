@@ -1,0 +1,287 @@
+/* pages/feedback/feedback.wxss */
+.feedback-page {
+  min-height: 100vh;
+  background: #F5F6F8;
+  padding: 24rpx 32rpx 60rpx;
+  box-sizing: border-box;
+}
+
+.contact-card {
+  background: linear-gradient(135deg, #1A1F3C 0%, #0F3460 100%);
+  border-radius: 22rpx;
+  padding: 30rpx 28rpx;
+  margin-bottom: 24rpx;
+}
+
+.contact-head {
+  margin-bottom: 22rpx;
+}
+
+.contact-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #FFF;
+  margin-bottom: 8rpx;
+}
+
+.contact-sub {
+  font-size: 23rpx;
+  color: #AEB4C0;
+}
+
+.contact-actions {
+  display: flex;
+  gap: 16rpx;
+}
+
+.contact-btn {
+  flex: 1;
+  margin: 0;
+  height: 72rpx;
+  line-height: 72rpx;
+  padding: 0 12rpx;
+  border-radius: 36rpx;
+  font-size: 25rpx;
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFF;
+  border: none;
+}
+
+.contact-btn::after {
+  border: none;
+}
+
+.contact-btn.primary {
+  background: #00C97B;
+  font-weight: 600;
+}
+
+.contact-id {
+  margin-top: 14rpx;
+  font-size: 23rpx;
+  color: #C9D2E0;
+}
+
+.form-card {
+  background: #FFF;
+  border-radius: 22rpx;
+  padding: 28rpx;
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1A1F3C;
+  margin-bottom: 20rpx;
+}
+
+.type-row {
+  display: flex;
+  gap: 14rpx;
+  margin-bottom: 20rpx;
+}
+
+.type-chip {
+  padding: 10rpx 24rpx;
+  border-radius: 30rpx;
+  font-size: 24rpx;
+  color: #5A6B7C;
+  background: #F2F4F7;
+}
+
+.type-chip.active {
+  background: #E3F8EF;
+  color: #00A866;
+  font-weight: 600;
+}
+
+.content-input {
+  width: 100%;
+  min-height: 200rpx;
+  padding: 22rpx;
+  background: #F7F8FA;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  line-height: 1.6;
+  box-sizing: border-box;
+}
+
+.content-count {
+  text-align: right;
+  font-size: 22rpx;
+  color: #9AA3B2;
+  margin: 8rpx 0 16rpx;
+}
+
+.contact-input {
+  height: 84rpx;
+  line-height: 84rpx;
+  padding: 0 22rpx;
+  background: #F7F8FA;
+  border-radius: 16rpx;
+  font-size: 27rpx;
+}
+
+.submit-btn {
+  margin-top: 26rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  border-radius: 44rpx;
+  background: #00C97B;
+  color: #FFF;
+  font-size: 30rpx;
+  font-weight: 600;
+  border: none;
+}
+
+.submit-btn::after {
+  border: none;
+}
+
+.list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 36rpx 4rpx 18rpx;
+}
+
+.list-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1A1F3C;
+}
+
+.list-count {
+  font-size: 22rpx;
+  color: #8A94A6;
+}
+
+.list-empty {
+  padding: 44rpx 28rpx;
+  background: #FFF;
+  border-radius: 20rpx;
+  font-size: 25rpx;
+  color: #8A94A6;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.feedback-item {
+  background: #FFF;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 18rpx;
+}
+
+.item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14rpx;
+}
+
+.item-tags {
+  display: flex;
+  gap: 10rpx;
+}
+
+.tag {
+  font-size: 21rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 20rpx;
+}
+
+.tag.type {
+  background: #EEF3FA;
+  color: #4A6FA5;
+}
+
+.tag.pending {
+  background: #FFF4DE;
+  color: #C17A00;
+}
+
+.tag.resolved {
+  background: #EDF1F5;
+  color: #5A6B7C;
+}
+
+.item-time {
+  font-size: 21rpx;
+  color: #9AA3B2;
+}
+
+.item-submitter {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-bottom: 10rpx;
+}
+
+.submitter-name {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #1A1F3C;
+}
+
+.submitter-role {
+  font-size: 20rpx;
+  color: #00A866;
+  background: #E3F8EF;
+  padding: 2rpx 12rpx;
+  border-radius: 16rpx;
+}
+
+.item-content {
+  font-size: 27rpx;
+  color: #2B3348;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.item-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14rpx;
+  padding: 12rpx 16rpx;
+  background: #F7F8FA;
+  border-radius: 12rpx;
+}
+
+.contact-text {
+  font-size: 24rpx;
+  color: #45506A;
+}
+
+.contact-text.muted {
+  color: #9AA3B2;
+}
+
+.contact-copy {
+  font-size: 23rpx;
+  color: #00A866;
+  padding: 4rpx 10rpx;
+}
+
+.item-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16rpx;
+}
+
+.action-btn {
+  padding: 10rpx 26rpx;
+  border-radius: 30rpx;
+  font-size: 24rpx;
+  color: #5A6B7C;
+  background: #F2F4F7;
+}
+
+.action-btn.primary {
+  background: #00C97B;
+  color: #FFF;
+  font-weight: 600;
+}

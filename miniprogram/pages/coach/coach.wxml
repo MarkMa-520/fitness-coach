@@ -1,0 +1,110 @@
+<!-- pages/coach/coach.wxml -->
+<view class="page-coach">
+  <!-- 概览 -->
+  <view class="coach-overview">
+    <view class="overview-content">
+      <view class="ov-row">
+        <text class="overview-title">会员管理</text>
+        <view class="coach-actions">
+          <view class="sync-btn" bindtap="onInboxTap">体测收件箱</view>
+          <view class="sync-btn" bindtap="onDraftPlansTap">计划草稿箱</view>
+          <view class="sync-btn" bindtap="onAddMemberTap">新增会员/绑定码</view>
+          <view class="sync-btn" bindtap="onImportTap">旧数据导入</view>
+        </view>
+      </view>
+      <view class="overview-stats">
+        <view class="ov-stat">
+          <text class="ov-num">{{stats.total}}</text>
+          <text class="ov-label">总会员</text>
+        </view>
+        <view class="ov-stat">
+          <text class="ov-num">{{stats.active}}</text>
+          <text class="ov-label">活跃中</text>
+        </view>
+        <view class="ov-stat">
+          <text class="ov-num">{{stats.tests}}</text>
+          <text class="ov-label">体测记录</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 绑定码引导：教练新增会员后自动生成 -->
+  <view class="bind-guide">
+    <view class="bind-guide-main">
+      <text class="bind-guide-title">会员绑定码</text>
+      <text class="bind-guide-desc">新增会员后自动生成 8 位绑定码，复制发给会员即可绑定。</text>
+    </view>
+    <view class="bind-guide-btn" bindtap="onAddMemberTap">新增会员并生成</view>
+  </view>
+
+  <!-- 搜索 -->
+  <view class="search-bar">
+    <view class="search-input-wrap">
+      <text class="search-icon">🔍</text>
+      <input
+        class="search-input"
+        placeholder="搜姓名 / 编号 / 手机号"
+        value="{{keyword}}"
+        bindinput="onSearch"
+      />
+      <text class="search-clear" wx:if="{{keyword}}" bindtap="onClearSearch">✕</text>
+    </view>
+  </view>
+
+  <loading visible="{{loading}}" />
+
+  <!-- 会员列表 -->
+  <view class="member-list" wx:if="{{!loading}}">
+    <empty-state
+      wx:if="{{filteredMembers.length === 0}}"
+      icon="👥"
+      title="暂无会员"
+      description="{{keyword ? '换个关键词试试' : '点右上角「新增会员」创建第一位会员'}}"
+    />
+
+    <view
+      class="member-card"
+      wx:for="{{filteredMembers}}"
+      wx:key="recordId"
+      data-record-id="{{item.recordId}}"
+      bindtap="onMemberTap"
+    >
+      <view class="member-avatar-wrap">
+        <view class="member-avatar-text">{{item.initial}}</view>
+        <view class="member-status {{item.statusClass}}"></view>
+      </view>
+
+      <view class="member-info">
+        <view class="member-name-row">
+          <text class="member-name">{{item.name}}</text>
+          <text class="member-no">{{item.memberNo}}</text>
+        </view>
+
+        <view class="member-tags">
+          <text class="tag-status">{{item.statusRaw}}</text>
+          <text class="tag-goal" wx:for="{{item.goals}}" wx:for-item="g" wx:key="*this">{{g}}</text>
+        </view>
+
+        <view class="member-meta">
+          <text class="meta-text">🎯 {{item.latestText}}</text>
+          <text class="meta-text delta {{item.weightDeltaClass}}" wx:if="{{item.testCount > 1}}">
+            累计 {{item.weightDeltaText}}kg
+          </text>
+        </view>
+        <view class="member-meta">
+          <text class="meta-text">📊 {{item.testCount}} 次体测</text>
+          <text class="meta-text" wx:if="{{item.gender}}">{{item.gender}} · {{item.age}}岁</text>
+        </view>
+        <view class="member-bind-row" data-code="{{item.bindCode}}" catchtap="onCopyBindCode">
+          <text class="member-bind-label">绑定码</text>
+          <text class="member-bind-code">{{item.bindCode || '保存后生成'}}</text>
+          <text class="member-bind-copy" wx:if="{{item.bindCode}}">复制</text>
+        </view>
+      </view>
+
+      <view class="member-upload" data-record-id="{{item.recordId}}" data-name="{{item.name}}" catchtap="onUploadForMember">上传体测</view>
+      <view class="member-arrow">›</view>
+    </view>
+  </view>
+</view>

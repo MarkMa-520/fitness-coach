@@ -1,0 +1,186 @@
+<!-- pages/member-detail/member-detail.wxml -->
+<view class="page-detail">
+  <loading visible="{{loading}}" />
+
+  <block wx:if="{{!loading && member}}">
+    <!-- 档案卡 -->
+    <view class="profile-card">
+      <view class="profile-top">
+        <view class="avatar-circle">{{member.initial}}</view>
+        <view class="profile-head">
+          <view class="name-row">
+            <text class="p-name">{{member.name}}</text>
+            <text class="p-no">{{member.memberNo}}</text>
+          </view>
+          <view class="p-tags">
+            <text class="t-status">{{member.statusRaw}}</text>
+            <text class="t-goal" wx:for="{{member.goals}}" wx:for-item="g" wx:key="*this">{{g}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="info-grid">
+        <view class="info-cell" wx:if="{{member.gender}}">
+          <text class="i-label">性别</text>
+          <text class="i-value">{{member.gender}}</text>
+        </view>
+        <view class="info-cell" wx:if="{{member.age}}">
+          <text class="i-label">年龄</text>
+          <text class="i-value">{{member.age}} 岁</text>
+        </view>
+        <view class="info-cell" wx:if="{{member.joinDate}}">
+          <text class="i-label">入会</text>
+          <text class="i-value">{{member.joinDate}}</text>
+        </view>
+        <view class="info-cell" wx:if="{{member.phone}}">
+          <text class="i-label">电话</text>
+          <text class="i-value link" bindtap="onCopyPhone">{{member.phone}} 复制</text>
+        </view>
+      </view>
+
+      <view class="note-row" wx:if="{{member.note}}">
+        <text class="note-text">📝 {{member.note}}</text>
+      </view>
+
+      <!-- 绑定码由教练发给会员；会员在自己的微信中输入后完成绑定 -->
+      <view class="bind-row">
+        <text class="bind-label">会员绑定码</text>
+        <text class="bind-value bound">{{member.bindCode || '保存会员后生成'}}</text>
+        <text class="bind-action" wx:if="{{member.bindCode}}" bindtap="onCopyBindCode">复制</text>
+      </view>
+      <view class="bind-row">
+        <text class="bind-label">绑定状态</text>
+        <text class="bind-value {{binding ? 'bound' : 'unbound'}}">
+          {{binding ? '会员已绑定' : '等待会员输入绑定码'}}
+        </text>
+      </view>
+      <view class="detail-actions">
+        <view class="detail-btn" bindtap="onCreatePlan">为该会员创建计划</view>
+        <view class="detail-btn" bindtap="onEnterAssessment">录入体测数据</view>
+      </view>
+    </view>
+
+    <!-- 睡眠情况（会员在小程序内记录的睡眠） -->
+    <view class="section">
+      <text class="section-title">睡眠情况</text>
+      <view class="sleep-card" wx:if="{{sleep.count > 0}}">
+        <view class="sleep-top">
+          <view class="sleep-stat">
+            <text class="sleep-num">{{sleepLatestText}}</text>
+            <text class="sleep-key">最近一次</text>
+          </view>
+          <view class="sleep-stat">
+            <text class="sleep-num">{{sleepAvgText}}</text>
+            <text class="sleep-key">平均时长</text>
+          </view>
+          <view class="sleep-stat">
+            <text class="sleep-num">{{sleep.avgQuality}}</text>
+            <text class="sleep-key">平均自评</text>
+          </view>
+        </view>
+        <view class="sleep-list">
+          <view class="sleep-row" wx:for="{{sleepRecords}}" wx:key="_id" wx:for-item="s">
+            <view class="sleep-row-main">
+              <text class="sleep-date">{{s.dateLabel}}</text>
+              <text class="sleep-time">{{s.bedTime}} 入睡 → {{s.wakeTime}} 醒来</text>
+            </view>
+            <view class="sleep-row-right">
+              <text class="sleep-duration">{{s.durationText}}</text>
+              <text class="sleep-quality {{s.qualityClass}}">自评 {{s.quality}} 分</text>
+            </view>
+            <text class="sleep-note" wx:if="{{s.note}}">备注：{{s.note}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="sleep-empty" wx:else>
+        <text>该会员还没有记录睡眠情况</text>
+      </view>
+    </view>
+
+    <!-- 变化概览 -->
+    <view class="section" wx:if="{{hasTrend}}">
+      <text class="section-title">阶段变化</text>
+      <view class="delta-grid">
+        <view class="delta-card">
+          <text class="d-num {{summary.weightDelta > 0 ? 'up' : (summary.weightDelta < 0 ? 'down' : 'flat')}}">
+            {{summary.weightDelta > 0 ? '+' : ''}}{{summary.weightDelta}}
+          </text>
+          <text class="d-unit">kg</text>
+          <text class="d-label">体重</text>
+        </view>
+        <view class="delta-card">
+          <text class="d-num {{summary.fatDelta > 0 ? 'up' : (summary.fatDelta < 0 ? 'down' : 'flat')}}">
+            {{summary.fatDelta > 0 ? '+' : ''}}{{summary.fatDelta}}
+          </text>
+          <text class="d-unit">%</text>
+          <text class="d-label">体脂率</text>
+        </view>
+        <view class="delta-card">
+          <text class="d-num {{summary.muscleDelta > 0 ? 'up' : (summary.muscleDelta < 0 ? 'down' : 'flat')}}">
+            {{summary.muscleDelta > 0 ? '+' : ''}}{{summary.muscleDelta}}
+          </text>
+          <text class="d-unit">kg</text>
+          <text class="d-label">骨骼肌</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 体重趋势图 -->
+    <view class="section" wx:if="{{hasTrend}}">
+      <text class="section-title">体重趋势（{{tests.length}} 次体测）</text>
+      <view class="chart-box">
+        <view class="chart-bars">
+          <view class="bar-col" wx:for="{{chart}}" wx:key="date">
+            <text class="bar-value">{{item.weight}}</text>
+            <view class="bar-track">
+              <view class="bar-fill" style="height: {{item.barHeight}}%"></view>
+            </view>
+            <text class="bar-date">{{item.date}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 体测历史 -->
+    <view class="section">
+      <text class="section-title">体测记录</text>
+      <empty-state
+        wx:if="{{tests.length === 0}}"
+        icon="📊"
+        title="暂无体测记录"
+        description="上传体测单后，点「录入体测数据」生成身体趋势"
+      />
+      <view
+        class="test-row"
+        wx:for="{{tests}}"
+        wx:key="recordId"
+        data-idx="{{index}}"
+        bindtap="onTestTap"
+      >
+        <view class="test-date">
+          <text class="td-main">{{item.date}}</text>
+          <text class="td-sub">{{item.testNo}}</text>
+        </view>
+        <view class="test-metrics">
+          <view class="metric">
+            <text class="m-val">{{item.weight}}</text>
+            <text class="m-key">体重kg</text>
+          </view>
+          <view class="metric">
+            <text class="m-val">{{item.bodyFatRate}}</text>
+            <text class="m-key">体脂%</text>
+          </view>
+          <view class="metric">
+            <text class="m-val">{{item.skeletalMuscle}}</text>
+            <text class="m-key">骨骼肌</text>
+          </view>
+          <view class="metric">
+            <text class="m-val score">{{item.healthScore}}</text>
+            <text class="m-key">评分</text>
+          </view>
+        </view>
+        <text class="test-arrow">›</text>
+      </view>
+    </view>
+  </block>
+</view>

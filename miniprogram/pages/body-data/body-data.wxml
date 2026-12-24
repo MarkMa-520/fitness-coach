@@ -1,0 +1,92 @@
+<view class="body-page">
+  <loading visible="{{loading}}" text="加载身体数据..." />
+
+  <view wx:if="{{!loading && !isLoggedIn}}" class="login-state">
+    <view class="login-symbol">◉</view>
+    <text class="state-title">登录后查看身体数据</text>
+    <text class="state-desc">体重、体脂、骨骼肌变化，以及教练的专属反馈</text>
+    <view class="primary-btn" bindtap="onLoginTap">去登录</view>
+  </view>
+
+  <block wx:if="{{!loading && isLoggedIn}}">
+    <view class="page-heading">
+      <view>
+        <text class="page-title">身体数据</text>
+        <text class="page-subtitle">{{latestDate ? '最近更新 ' + latestDate : '每一次变化，都值得被看见'}}</text>
+      </view>
+      <view class="update-btn" bindtap="onUpdateAssessment">＋ 更新体测</view>
+    </view>
+
+    <view wx:if="{{hasData}}" class="weight-card" data-key="weight" bindtap="onMetricTap">
+      <view class="weight-top">
+        <text class="weight-label">最新体重</text>
+        <text class="weight-more">查看趋势 ›</text>
+      </view>
+      <view class="weight-value-row">
+        <text class="weight-value">{{metrics.weight.value}}</text>
+        <text class="weight-unit">kg</text>
+        <text class="weight-delta {{metrics.weight.deltaClass}}">较上次 {{metrics.weight.deltaText}}</text>
+      </view>
+      <view class="mini-chart">
+        <svg viewBox="0 0 600 240" class="weight-chart" preserveAspectRatio="none">
+          <polyline points="{{metrics.weight.chart.points}}" fill="none" stroke="#FFB3A7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </view>
+      <text class="weight-caption">近 {{metrics.weight.total}} 次体测 · 点按查看完整趋势</text>
+    </view>
+
+    <view wx:if="{{hasData}}" class="metric-grid">
+      <view wx:for="{{metrics}}" wx:key="key" class="metric-card" data-key="{{item.key}}" bindtap="onMetricTap" hover-class="metric-card-active">
+        <view class="metric-card-top">
+          <text class="metric-label">{{item.label}}</text>
+          <text class="metric-arrow">›</text>
+        </view>
+        <view class="metric-number">{{item.value}}<text class="metric-unit">{{item.unit}}</text></view>
+        <text class="metric-delta {{item.deltaClass}}">较上次 {{item.deltaText}}</text>
+        <svg viewBox="0 0 600 240" class="metric-sparkline" preserveAspectRatio="none">
+          <polyline points="{{item.chart.points}}" fill="none" stroke="#D96C5F" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </view>
+    </view>
+
+    <view wx:if="{{loadError}}" class="empty-card">
+      <view class="empty-icon">!</view>
+      <text class="empty-title">暂时无法加载身体数据</text>
+      <text class="empty-desc">{{loadError}}</text>
+      <view class="primary-btn" bindtap="loadData">重新加载</view>
+    </view>
+
+    <view wx:elif="{{!hasData}}" class="empty-card">
+      <view class="empty-icon">✎</view>
+      <text class="empty-title">暂无身体数据</text>
+      <text class="empty-desc">首次体测经教练确认后，体重、体脂和骨骼肌等数据会显示在这里。</text>
+      <view class="primary-btn" bindtap="onUpdateAssessment">拍照更新体测</view>
+    </view>
+
+    <view wx:if="{{hasData && feedback}}" class="feedback-card">
+      <view class="section-heading">
+        <text class="section-title">教练反馈</text>
+        <text class="coach-tag">专属解读</text>
+      </view>
+      <text class="feedback-text">{{feedback}}</text>
+      <text class="feedback-date">来自你的教练 · {{latestDate}}</text>
+    </view>
+
+    <view wx:if="{{hasData}}" class="history-card">
+      <view class="section-heading">
+        <text class="section-title">历史体测</text>
+        <text class="section-count">{{records.length}} 次记录</text>
+      </view>
+      <view wx:for="{{records}}" wx:key="_id" class="history-row">
+        <view class="history-date">{{item.date}}</view>
+        <view class="history-values">
+          <text>{{item.weight || '--'}} kg</text>
+          <text>体脂 {{item.bodyFatRate || '--'}}%</text>
+          <text>骨骼肌 {{item.skeletalMuscle || '--'}} kg</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="footnote">体测数据由教练确认后更新，单日波动不代表长期趋势。</view>
+  </block>
+</view>

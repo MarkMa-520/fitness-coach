@@ -1,0 +1,263 @@
+.sleep-page {
+  min-height: 100vh;
+  background: #F5F6F8;
+  padding: 24rpx 32rpx 60rpx;
+  box-sizing: border-box;
+}
+
+.summary-card {
+  display: flex;
+  background: #1A1F3C;
+  border-radius: 22rpx;
+  padding: 32rpx 0;
+  margin-bottom: 24rpx;
+}
+
+.summary-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10rpx;
+  padding: 0 8rpx;
+}
+
+.summary-num {
+  color: #FFF;
+  font-size: 38rpx;
+  font-weight: 700;
+}
+
+.summary-label {
+  color: #AEB4C0;
+  font-size: 22rpx;
+}
+
+.form-card {
+  background: #FFF;
+  border-radius: 22rpx;
+  padding: 28rpx;
+}
+
+.card-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  margin-bottom: 24rpx;
+}
+
+.time-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.time-block {
+  flex: 1;
+  background: #F7F8FA;
+  border-radius: 16rpx;
+  padding: 20rpx 22rpx;
+}
+
+.time-label {
+  display: block;
+  font-size: 23rpx;
+  color: #8A94A6;
+  margin-bottom: 8rpx;
+}
+
+.time-value {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #172033;
+}
+
+.time-arrow {
+  font-size: 36rpx;
+  color: #AAB4BF;
+}
+
+.duration-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 22rpx;
+  padding: 20rpx 24rpx;
+  background: #EEF3FF;
+  border-radius: 14rpx;
+}
+
+.duration-label {
+  font-size: 25rpx;
+  color: #4A5B8C;
+}
+
+.duration-value {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #3355C8;
+}
+
+.quality-block {
+  margin-top: 28rpx;
+}
+
+.quality-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.quality-label {
+  font-size: 27rpx;
+  color: #475467;
+}
+
+.quality-current {
+  font-size: 25rpx;
+  font-weight: 600;
+}
+
+.quality-current.good { color: #0A9B62; }
+.quality-current.mid { color: #C17A00; }
+.quality-current.low { color: #D14B4B; }
+
+.score-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+  margin-top: 18rpx;
+}
+
+.score-item {
+  width: calc(20% - 12rpx);
+  height: 72rpx;
+  line-height: 72rpx;
+  text-align: center;
+  border-radius: 14rpx;
+  background: #F3F5F8;
+  color: #667085;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.score-item.active {
+  color: #FFF;
+  background: #3355C8;
+}
+
+.score-item.active.good { background: #0A9B62; }
+.score-item.active.mid { background: #E0941F; }
+.score-item.active.low { background: #D14B4B; }
+
+.score-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: #AAB4BF;
+}
+
+.note-input {
+  width: 100%;
+  height: 130rpx;
+  background: #F7F8FA;
+  border-radius: 14rpx;
+  padding: 18rpx 20rpx;
+  box-sizing: border-box;
+  margin-top: 26rpx;
+  font-size: 27rpx;
+}
+
+.submit-btn {
+  margin-top: 26rpx;
+  background: #00C97B;
+  color: #FFF;
+  border-radius: 14rpx;
+  font-size: 30rpx;
+}
+
+.submit-btn[disabled] { opacity: .6; }
+
+.list-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  margin: 36rpx 0 20rpx;
+}
+
+.empty {
+  text-align: center;
+  color: #999;
+  font-size: 26rpx;
+  padding: 50rpx 0;
+}
+
+.record {
+  background: #FFF;
+  border-radius: 18rpx;
+  padding: 24rpx;
+  margin-bottom: 18rpx;
+}
+
+.record-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.record-time {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.record-duration {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #172033;
+}
+
+.record-range {
+  font-size: 24rpx;
+  color: #8A94A6;
+}
+
+.quality-badge {
+  font-size: 25rpx;
+  font-weight: 600;
+  padding: 8rpx 18rpx;
+  border-radius: 30rpx;
+}
+
+.quality-badge.good { color: #0A9B62; background: #E6F7EF; }
+.quality-badge.mid { color: #B77400; background: #FFF3DC; }
+.quality-badge.low { color: #C43D3D; background: #FDE9E9; }
+
+.record-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16rpx;
+}
+
+.record-date {
+  font-size: 23rpx;
+  color: #AAB4BF;
+}
+
+.delete-btn {
+  color: #D32F2F;
+  font-size: 23rpx;
+  padding: 6rpx 14rpx;
+  border: 1rpx solid #F3C7C7;
+  border-radius: 8rpx;
+}
+
+.record-note {
+  margin-top: 14rpx;
+  padding: 14rpx 18rpx;
+  background: #F7F8FA;
+  border-radius: 10rpx;
+  font-size: 25rpx;
+  color: #475467;
+  line-height: 1.6;
+}

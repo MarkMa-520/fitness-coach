@@ -1,0 +1,336 @@
+/* pages/profile/profile.wxss */
+.page-profile {
+  min-height: 100vh;
+  padding-bottom: 120rpx;
+}
+
+/* Not logged in */
+.not-logged-in {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80rpx;
+}
+
+.login-icon {
+  font-size: 120rpx;
+  margin-bottom: 24rpx;
+}
+
+.login-title {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 12rpx;
+}
+
+.login-desc {
+  font-size: 28rpx;
+  color: var(--color-text-light);
+  margin-bottom: 48rpx;
+}
+
+.login-btn {
+  padding: 24rpx 80rpx;
+  font-size: 32rpx;
+}
+
+/* Profile header */
+.profile-header {
+  position: relative;
+  padding: 0 32rpx;
+  margin-bottom: 0;
+}
+
+.profile-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 280rpx;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  border-radius: 0 0 48rpx 48rpx;
+}
+
+.profile-info {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 60rpx 0 40rpx;
+}
+
+.profile-avatar {
+  width: 128rpx;
+  height: 128rpx;
+  border-radius: 50%;
+  border: 6rpx solid rgba(255, 255, 255, 0.3);
+  background: #f0f0f0;
+  flex-shrink: 0;
+}
+
+.profile-detail {
+  flex: 1;
+  margin-left: 28rpx;
+}
+
+.profile-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.profile-name {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #fff;
+}
+
+.edit-profile {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.16);
+  padding: 6rpx 16rpx;
+  border-radius: 24rpx;
+}
+
+.profile-role {
+  margin-top: 8rpx;
+}
+
+.role-badge {
+  display: inline-block;
+  padding: 4rpx 16rpx;
+  background: rgba(233, 69, 96, 0.9);
+  color: #fff;
+  font-size: 22rpx;
+  border-radius: 12rpx;
+}
+
+.role-badge.coach {
+  background: rgba(0, 201, 123, 0.9);
+}
+
+.coach-entry {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 16rpx 24rpx;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 24rpx;
+  color: #fff;
+  font-size: 26rpx;
+}
+
+.coach-entry .arrow {
+  font-size: 32rpx;
+}
+
+/* Stats card */
+.stats-card {
+  display: flex;
+  margin: -40rpx 32rpx 32rpx;
+  padding: 36rpx 0;
+  background: #fff;
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.08);
+  position: relative;
+  z-index: 10;
+}
+
+.stat-block {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-num {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.stat-name {
+  font-size: 22rpx;
+  color: var(--color-text-light);
+  margin-top: 8rpx;
+}
+
+.stat-num-text {
+  font-size: 28rpx;
+}
+
+/* Section header with action */
+.section-header.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-more {
+  font-size: 24rpx;
+  color: var(--color-text-light);
+}
+
+/* Coach menu badge / hint */
+.menu-hint {
+  font-size: 22rpx;
+  color: var(--color-text-light);
+  margin-right: 12rpx;
+}
+
+.menu-badge {
+  min-width: 34rpx;
+  height: 34rpx;
+  line-height: 34rpx;
+  padding: 0 10rpx;
+  border-radius: 17rpx;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 20rpx;
+  text-align: center;
+  margin-right: 12rpx;
+  box-sizing: border-box;
+}
+
+/* Section */
+.section {
+  padding: 0 32rpx;
+  margin-bottom: 32rpx;
+}
+
+.section-header {
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+/* Log item */
+.log-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  margin-bottom: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.log-info {
+  flex: 1;
+}
+
+.log-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--color-text);
+  display: block;
+}
+
+.log-date {
+  font-size: 22rpx;
+  color: var(--color-text-light);
+  margin-top: 4rpx;
+}
+
+.log-meta {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.log-duration {
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+}
+
+.log-status {
+  font-size: 22rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 12rpx;
+}
+
+.log-status.completed {
+  background: rgba(39, 174, 96, 0.1);
+  color: var(--color-success);
+}
+
+.log-status.incomplete {
+  background: rgba(243, 156, 18, 0.1);
+  color: var(--color-warning);
+}
+
+/* Menu */
+.menu-list {
+  background: #fff;
+  border-radius: 24rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 32rpx;
+  border-bottom: 2rpx solid #f5f5f5;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.menu-item:active {
+  background: #fafafa;
+}
+
+.menu-icon {
+  font-size: 36rpx;
+  margin-right: 24rpx;
+}
+
+.menu-label {
+  flex: 1;
+  font-size: 30rpx;
+  color: var(--color-text);
+}
+
+.menu-arrow {
+  font-size: 36rpx;
+  color: var(--color-text-light);
+}
+
+/* Logout */
+.account-section {
+  margin-top: 48rpx;
+}
+
+.logout-btn {
+  text-align: center;
+  padding: 28rpx;
+  background: #fff;
+  border-radius: 24rpx;
+  font-size: 30rpx;
+  color: var(--color-danger);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.logout-btn:active {
+  background: #fafafa;
+}
+
+.logout-btn.disabled {
+  opacity: 0.6;
+}

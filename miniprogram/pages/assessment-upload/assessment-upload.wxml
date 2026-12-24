@@ -1,0 +1,38 @@
+<view class="upload-page">
+  <view class="tip">拍照或选择体测单图片（JPG/PNG，≤10MB），请确保数字清晰。Excel/CSV/PDF 表格文件无法在此选择，历史表格请交由教练导入。</view>
+
+  <view class="photo-box {{imagePath ? 'has-image' : ''}}" bindtap="onPhotoTap">
+    <image wx:if="{{imagePath}}" src="{{imagePath}}" mode="aspectFit" />
+    <block wx:else>
+      <view class="photo-icon">＋</view>
+      <view class="photo-title">拍照 / 选择图片</view>
+      <view class="photo-desc">支持 InBody 等体测单</view>
+    </block>
+  </view>
+  <view class="retake" wx:if="{{imagePath}}" bindtap="chooseImage">重新选择</view>
+
+  <view class="form-card">
+    <view class="field">
+      <text class="label">会员姓名</text>
+      <input class="input" value="{{memberName}}" placeholder="请输入姓名" bindinput="onNameInput" maxlength="30" />
+    </view>
+    <view class="field">
+      <text class="label">体测日期</text>
+      <picker mode="date" value="{{testDate}}" end="{{testDate}}" bindchange="onDateChange">
+        <view class="picker-value">{{testDate}} ▾</view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="label">备注（选填）</text>
+      <textarea class="textarea" value="{{note}}" placeholder="如：晨起空腹、近期身体不适等" maxlength="300" bindinput="onNoteInput" />
+    </view>
+  </view>
+
+  <button class="submit-btn" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submit">{{uploading ? '图片上传中...' : (submitting ? '提交中...' : '提交给教练')}}</button>
+  <view class="status-bar {{statusType}}" wx:if="{{statusText}}">{{statusText}}</view>
+  <view class="result-actions" wx:if="{{submitted}}">
+    <button class="secondary-btn" bindtap="goToList">查看我的体测单</button>
+    <button class="secondary-btn" bindtap="goHome">返回首页</button>
+  </view>
+  <view class="privacy">图片仅用于你的健身指导，提交后可在「体测单」查看。</view>
+</view>

@@ -1,0 +1,64 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/plan/plan",
+    "pages/exercise/exercise",
+    "pages/profile/profile",
+    "pages/coach/coach",
+    "pages/coach-bind/coach-bind",
+    "pages/plan-edit/plan-edit",
+    "pages/exercise-picker/exercise-picker",
+    "pages/assessment-edit/assessment-edit",
+    "pages/assessment-list/assessment-list",
+    "pages/body-data/body-data",
+    "pages/metric-detail/metric-detail",
+    "pages/member-detail/member-detail",
+    "pages/member-edit/member-edit",
+    "pages/data-import/data-import",
+    "pages/assessment-upload/assessment-upload",
+    "pages/assessment-inbox/assessment-inbox",
+    "pages/diet-checkin/diet-checkin",
+    "pages/diet-inbox/diet-inbox",
+    "pages/workout-data/workout-data",
+    "pages/sleep/sleep",
+    "pages/profile-edit/profile-edit",
+    "pages/feedback/feedback"
+  ],
+  "window": {
+    "backgroundColor": "#F5F6F8",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#1A1A2E",
+    "navigationBarTitleText": "我的健身教练",
+    "navigationBarTextStyle": "white",
+    "navigationStyle": "default"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#00D97E",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "images/tab/home.png",
+        "selectedIconPath": "images/tab/home-active.png"
+      },
+      {
+        "pagePath": "pages/exercise/exercise",
+        "text": "动作库",
+        "iconPath": "images/tab/exercise.png",
+        "selectedIconPath": "images/tab/exercise-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "images/tab/profile.png",
+        "selectedIconPath": "images/tab/profile-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

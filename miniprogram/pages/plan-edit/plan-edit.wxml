@@ -1,0 +1,236 @@
+<!-- pages/plan-edit/plan-edit.wxml -->
+<view class="page-plan-edit">
+  <loading visible="{{loading}}" fullscreen="{{true}}" />
+
+  <!-- 基本信息 -->
+  <view class="section">
+    <view class="section-title">基本信息</view>
+    <view class="form-card">
+      <view class="form-item">
+        <text class="form-label">计划名称</text>
+        <input 
+          class="form-input" 
+          placeholder="如：上肢力量训练" 
+          value="{{plan.name}}"
+          data-field="name"
+          bindinput="onInputChange"
+          maxlength="20"
+        />
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">训练目标</text>
+        <view class="option-group">
+          <view 
+            class="option-item {{item.active ? 'active' : ''}}" 
+            wx:for="{{goalOptions}}" 
+            wx:key="value"
+            data-value="{{item.value}}"
+            bindtap="onGoalTap"
+          >
+            {{item.label}}
+          </view>
+        </view>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">难度等级</text>
+        <view class="option-group">
+          <view 
+            class="option-item {{item.active ? 'active' : ''}}" 
+            wx:for="{{difficultyOptions}}" 
+            wx:key="value"
+            data-value="{{item.value}}"
+            bindtap="onDifficultyTap"
+          >
+            {{item.label}}
+          </view>
+        </view>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">预计时长（分钟）</text>
+        <view class="duration-control">
+          <view class="duration-value">{{plan.duration}}</view>
+          <slider 
+            class="duration-slider" 
+            min="10" 
+            max="120" 
+            step="5" 
+            value="{{plan.duration}}" 
+            bindchange="onDurationChange"
+            activeColor="#e94560"
+            block-size="24"
+          />
+        </view>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">计划描述</text>
+        <textarea 
+          class="form-textarea" 
+          placeholder="描述这个计划的目标和注意事项..." 
+          value="{{plan.description}}"
+          data-field="description"
+          bindinput="onInputChange"
+          maxlength="200"
+          auto-height
+        />
+      </view>
+    </view>
+  </view>
+
+  <!-- 体测参考（选填，不录也能保存计划） -->
+  <view class="section" wx:if="{{isCoachMode}}">
+    <view class="section-header">
+      <text class="section-title">会员体测（选填）</text>
+      <view class="section-actions">
+        <text class="action-text" bindtap="onViewUploads">体测单</text>
+        <text class="action-text" bindtap="onViewAssessments">数值历史</text>
+      </view>
+    </view>
+
+    <view class="upload-ref" wx:if="{{latestUpload && latestUpload.imageUrl}}">
+      <image class="upload-ref-thumb" src="{{latestUpload.imageUrl}}" mode="aspectFill" bindtap="onPreviewUpload" />
+      <view class="upload-ref-info">
+        <view class="upload-ref-title">会员上传的体测单</view>
+        <view class="upload-ref-meta">体测日期：{{latestUpload.testDate || '未填写'}}</view>
+        <view class="upload-ref-tip">点图片看原图，对照填数值即可</view>
+        <view class="btn btn-primary btn-sm" bindtap="onInputFromUpload">从体测单录入数值</view>
+      </view>
+    </view>
+
+    <view class="form-card" wx:if="{{assessment}}">
+      <view class="assessment-summary">
+        <view class="assessment-item">
+          <text class="assessment-label">体重</text>
+          <text class="assessment-value">{{assessment.weight}}kg</text>
+        </view>
+        <view class="assessment-item">
+          <text class="assessment-label">体脂率</text>
+          <text class="assessment-value">{{assessment.bodyFatRate}}%</text>
+        </view>
+        <view class="assessment-item">
+          <text class="assessment-label">骨骼肌</text>
+          <text class="assessment-value">{{assessment.skeletalMuscle}}kg</text>
+        </view>
+        <view class="assessment-item">
+          <text class="assessment-label">BMI</text>
+          <text class="assessment-value">{{assessment.bmi}}</text>
+        </view>
+      </view>
+      <view class="assessment-suggestion" wx:if="{{assessmentSuggestion}}">
+        <text class="suggestion-label">💡 建议：</text>
+        <text class="suggestion-text">{{assessmentSuggestion}}</text>
+      </view>
+      <view class="assessment-date" wx:if="{{assessment.date}}">
+        体测日期：{{assessment.date}}
+      </view>
+    </view>
+
+    <view class="form-card empty-assessment" wx:else>
+      <text class="empty-text">暂无体测数值，不影响保存计划{{latestUpload && latestUpload.imageUrl ? '，可对照上方原图录入' : ''}}</text>
+      <view class="btn btn-primary btn-sm" bindtap="onInputFromUpload">录入体测数值</view>
+    </view>
+  </view>
+
+  <!-- 模板 -->
+  <view class="template-bar" bindtap="onTemplateTap">
+    <text class="template-icon">📋</text>
+    <text class="template-text">使用模板快速创建</text>
+    <text class="template-arrow">›</text>
+  </view>
+
+  <!-- 动作列表 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">训练动作</text>
+      <text class="section-count">{{plan.exercises.length}}个动作</text>
+    </view>
+
+    <empty-state 
+      wx:if="{{plan.exercises.length === 0}}" 
+      icon="🏋️" 
+      title="还没有添加动作" 
+      description="可自由填写动作，也可从动作库快速选择"
+      actionText="添加动作"
+      bind:action="onAddExercise"
+    />
+
+    <view 
+      class="exercise-edit-card" 
+      wx:for="{{plan.exercises}}" 
+      wx:key="exerciseId"
+      wx:for-index="idx"
+    >
+      <view class="exercise-card-head">
+        <text class="exercise-seq">动作 {{idx + 1}}</text>
+        <text class="exercise-tag {{item.custom ? 'custom' : ''}}">{{item.custom ? '自定义' : '动作库'}}</text>
+        <view class="exercise-tools">
+          <text class="tool" data-index="{{idx}}" bindtap="onMoveUp">↑</text>
+          <text class="tool" data-index="{{idx}}" bindtap="onMoveDown">↓</text>
+          <text class="tool danger" data-index="{{idx}}" bindtap="onExerciseDelete">删除</text>
+        </view>
+      </view>
+      <view class="exercise-field">
+        <text class="exercise-label">动作名称</text>
+        <input 
+          class="exercise-input" 
+          placeholder="如：居家深蹲、弹力带划船、平板支撑" 
+          value="{{item.name}}"
+          data-index="{{idx}}" 
+          data-field="name" 
+          bindinput="onExerciseFieldChange" 
+          maxlength="40" 
+        />
+      </view>
+      <view class="exercise-metrics">
+        <view class="metric">
+          <text class="exercise-label">组数</text>
+          <input class="exercise-input" type="number" value="{{item.sets}}"
+            data-index="{{idx}}" data-field="sets" bindinput="onExerciseFieldChange" />
+        </view>
+        <view class="metric">
+          <text class="exercise-label">次数 / 时长</text>
+          <input class="exercise-input" value="{{item.reps}}" placeholder="12 或 30秒"
+            data-index="{{idx}}" data-field="reps" bindinput="onExerciseFieldChange" maxlength="20" />
+        </view>
+        <view class="metric">
+          <text class="exercise-label">休息（秒）</text>
+          <input class="exercise-input" type="number" value="{{item.rest}}"
+            data-index="{{idx}}" data-field="rest" bindinput="onExerciseFieldChange" />
+        </view>
+        <view class="metric">
+          <text class="exercise-label">重量 / RM（选填）</text>
+          <input class="exercise-input" value="{{item.weight}}" placeholder="20kg / 8RM / 自重"
+            data-index="{{idx}}" data-field="weight" bindinput="onExerciseFieldChange" maxlength="20" />
+        </view>
+      </view>
+      <view class="exercise-field">
+        <text class="exercise-label">动作要求 / 备注（选填）</text>
+        <input 
+          class="exercise-input" 
+          value="{{item.notes}}" 
+          placeholder="如：徒手、在家完成、注意膝盖不要内扣" 
+          data-index="{{idx}}" 
+          data-field="notes" 
+          bindinput="onExerciseFieldChange" 
+          maxlength="100" 
+        />
+      </view>
+    </view>
+
+    <view class="add-exercise-btn" bindtap="onAddExercise" wx:if="{{plan.exercises.length > 0}}">
+      <text class="add-icon">+</text>
+      <text>添加动作（自定义 / 动作库）</text>
+    </view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-bar">
+    <view class="btn btn-secondary" bindtap="onPreview">预览</view>
+    <view class="btn btn-primary btn-block" bindtap="onSave">
+      {{saving ? '保存中...' : '保存计划'}}
+    </view>
+  </view>
+</view>

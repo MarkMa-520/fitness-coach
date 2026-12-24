@@ -1,0 +1,24 @@
+<view class="bind-page">
+  <view class="hero">
+    <view class="hero-icon">⌁</view>
+    <view class="hero-title">{{bound ? '已连接你的教练' : '连接你的教练'}}</view>
+    <view class="hero-desc">{{bound ? '训练计划、身体数据和点评会同步到这里' : '输入教练提供的8位绑定码，开始接收专属计划'}}</view>
+  </view>
+  <view class="card" wx:if="{{bound}}">
+    <view class="label">当前会员档案</view>
+    <view class="member-name">{{member.name || '我的档案'}}</view>
+    <view class="member-meta" wx:if="{{member.goal}}">训练目标：{{member.goal}}</view>
+    <view class="member-meta" wx:if="{{member.phone}}">联系电话：{{member.phone}}</view>
+    <button class="primary" bindtap="goHome">进入会员首页</button>
+    <button class="text-button" bindtap="unbind">解绑或更换教练</button>
+  </view>
+  <view class="card" wx:elif="{{!bound}}">
+    <view class="label">会员绑定码</view>
+    <input class="code-input" value="{{code}}" maxlength="8" bindinput="onInput" placeholder="例如：H7K2M9QX" />
+    <button class="primary" loading="{{submitting}}" disabled="{{submitting}}" bindtap="bind">确认绑定</button>
+    <view class="tip" wx:if="{{loadError}}">
+      {{loadError}} <text class="retry" bindtap="load">点击重试</text>
+    </view>
+    <view class="tip" wx:else>还没有绑定码？请向你的教练索取。每个绑定码只对应一名会员。</view>
+  </view>
+</view>

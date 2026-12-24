@@ -1,0 +1,53 @@
+<!-- pages/assessment-list/assessment-list.wxml -->
+<view class="page-assessment-list">
+  <loading visible="{{loading}}" fullscreen="{{true}}" />
+
+  <empty-state 
+    wx:if="{{!loading && assessments.length === 0}}" 
+    icon="📊" 
+    title="暂无体测记录" 
+    description="点击下方按钮录入第一条体测记录"
+    actionText="录入体测"
+    bind:action="onAddTap"
+  />
+
+  <view class="assessment-list" wx:if="{{!loading && assessments.length > 0}}">
+    <view 
+      class="assessment-card" 
+      wx:for="{{assessments}}" 
+      wx:key="_id"
+      data-id="{{item._id}}"
+      bindtap="onItemTap"
+    >
+      <view class="assessment-header">
+        <text class="assessment-date">{{item.date}}</text>
+        <view class="assessment-actions" catchtap>
+          <text class="action-delete" catchtap="onDeleteTap" data-id="{{item._id}}">删除</text>
+        </view>
+      </view>
+      <view class="assessment-body">
+        <view class="body-item">
+          <text class="body-label">体重</text>
+          <text class="body-value">{{item.weight}}kg</text>
+        </view>
+        <view class="body-item">
+          <text class="body-label">体脂率</text>
+          <text class="body-value">{{item.bodyFatRate}}%</text>
+        </view>
+        <view class="body-item">
+          <text class="body-label">骨骼肌</text>
+          <text class="body-value">{{item.skeletalMuscle}}kg</text>
+        </view>
+        <view class="body-item">
+          <text class="body-label">BMI</text>
+          <text class="body-value">{{item.bmi}}</text>
+        </view>
+      </view>
+      <view class="assessment-note" wx:if="{{item.note}}">{{item.note}}</view>
+    </view>
+  </view>
+
+  <view class="fab" bindtap="onAddTap">
+    <text class="fab-icon">+</text>
+  </view>
+</view>

@@ -1,0 +1,53 @@
+<view class="diet-page">
+  <view class="summary-card">
+    <view class="summary-item"><text class="num">{{summary.today}}</text><text class="label">今日餐次</text></view>
+    <view class="summary-item"><text class="num">{{summary.week}}</text><text class="label">本周打卡</text></view>
+    <view class="summary-item"><text class="num">{{summary.days}}</text><text class="label">累计天数</text></view>
+  </view>
+
+  <view class="form-card">
+    <view class="card-title">记下这一餐</view>
+    <view class="field-row">
+      <text class="label">餐次</text>
+      <picker mode="selector" range="{{meals}}" value="{{mealIndex}}" bindchange="onMealChange">
+        <view class="selector">{{meals[mealIndex]}} ▾</view>
+      </picker>
+    </view>
+    <view class="field-row">
+      <text class="label">日期</text>
+      <picker mode="date" value="{{date}}" end="{{date}}" bindchange="onDateChange">
+        <view class="selector">{{date}} ▾</view>
+      </picker>
+    </view>
+    <textarea class="food-input" value="{{content}}" maxlength="300" placeholder="例如：米饭半碗、鸡胸肉100g、西兰花" bindinput="onContentInput" />
+    <view class="photo-row">
+      <view class="photo-button" bindtap="choosePhoto">{{imagePath ? '重新拍照' : '＋ 添加照片'}}</view>
+      <image wx:if="{{imagePath}}" class="photo-preview" src="{{imagePath}}" mode="aspectFill" bindtap="onPreviewDraft" />
+      <view class="remove-photo" wx:if="{{imagePath}}" bindtap="removePhoto">移除照片</view>
+    </view>
+    <view class="quality-row">
+      <text class="label">执行情况</text>
+      <radio-group bindchange="onAdherence">
+        <label class="radio"><radio value="normal" checked="{{adherence === 'normal'}}" color="#00C97B" />基本做到</label>
+        <label class="radio"><radio value="good" checked="{{adherence === 'good'}}" color="#00C97B" />吃得很好</label>
+      </radio-group>
+    </view>
+    <button class="submit" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submit">完成打卡</button>
+  </view>
+
+  <view class="list-title">最近饮食</view>
+  <view class="empty" wx:if="{{records.length === 0}}">还没有记录，从今天这一餐开始。</view>
+  <view class="record" wx:for="{{records}}" wx:key="_id">
+    <view class="record-head">
+      <text class="meal">{{item.meal}}</text>
+      <view class="head-right">
+        <text class="date">{{item.date}}</text>
+        <text class="delete-btn" data-id="{{item._id}}" bindtap="onDeleteRecord">删除</text>
+      </view>
+    </view>
+    <view class="content" wx:if="{{item.content}}">{{item.content}}</view>
+    <image wx:if="{{recordImages[item._id]}}" class="record-photo" src="{{recordImages[item._id]}}" mode="aspectFill" data-id="{{item._id}}" bindtap="onPreview" />
+    <view class="review" wx:if="{{item.reviewNote}}">教练已点评：{{item.reviewNote}}</view>
+    <view class="pending" wx:else>已发送，等待教练查看</view>
+  </view>
+</view>

@@ -1,0 +1,74 @@
+<view class="detail-page">
+  <loading visible="{{loading}}" text="加载趋势..." />
+
+  <block wx:if="{{!loading && summary}}">
+    <view class="metric-hero">
+      <text class="hero-label">{{summary.label}} · 最新数据</text>
+      <view class="hero-number-row">
+        <text class="hero-number">{{summary.value}}</text>
+        <text class="hero-unit">{{summary.unit}}</text>
+      </view>
+      <view class="hero-meta">
+        <text class="delta-pill {{summary.deltaClass}}">较上次 {{summary.deltaText}}</text>
+        <text class="latest-date">{{summary.latestDate}}</text>
+      </view>
+    </view>
+
+    <view class="chart-card">
+      <view class="card-heading">
+        <text class="card-title">变化趋势</text>
+        <text class="card-subtitle">最近 {{summary.total}} 次体测</text>
+      </view>
+      <view wx:if="{{summary.hasData}}" class="chart-area">
+        <svg viewBox="0 0 600 260" class="trend-chart" preserveAspectRatio="none">
+          <line x1="40" y1="40" x2="580" y2="40" stroke="#EEE8E2" stroke-width="2" stroke-dasharray="8 10" />
+          <line x1="40" y1="130" x2="580" y2="130" stroke="#EEE8E2" stroke-width="2" stroke-dasharray="8 10" />
+          <line x1="40" y1="220" x2="580" y2="220" stroke="#EEE8E2" stroke-width="2" stroke-dasharray="8 10" />
+          <polyline points="{{summary.chart.points}}" fill="none" stroke="#B96453" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+          <circle wx:for="{{summary.chart.circles}}" wx:key="index" cx="{{item.x}}" cy="{{item.y}}" r="{{item.last ? 9 : 5}}" fill="{{item.last ? '#B96453' : '#FFFFFF'}}" stroke="#B96453" stroke-width="4" />
+        </svg>
+        <view class="chart-dates">
+          <text>{{firstDate}}</text>
+          <text>{{lastDate}}</text>
+        </view>
+      </view>
+      <view wx:else class="chart-empty">完成第一次体测后，这里会生成趋势图</view>
+      <view class="metric-hint">{{summary.hint}}</view>
+    </view>
+
+    <view class="compare-card">
+      <view class="compare-item">
+        <text class="compare-label">上次数据</text>
+        <text class="compare-value">{{summary.previousDate || '--'}}</text>
+      </view>
+      <view class="compare-divider"></view>
+      <view class="compare-item">
+        <text class="compare-label">本次变化</text>
+        <text class="compare-value {{summary.deltaClass}}">{{summary.deltaText}}</text>
+      </view>
+    </view>
+
+    <view class="insight-card">
+      <text class="card-title">教练解读</text>
+      <text class="insight-text">{{feedback || '教练查看并确认最新体测后，会在这里留下针对这个指标的建议。'}}</text>
+    </view>
+
+    <view class="history-card">
+      <view class="card-heading">
+        <text class="card-title">历史记录</text>
+        <text class="card-subtitle">{{summary.history.length}} 条</text>
+      </view>
+      <view wx:if="{{!summary.hasData}}" class="history-empty">暂无{{summary.label}}数据</view>
+      <view wx:for="{{summary.history}}" wx:key="date" class="history-row">
+        <view class="history-main">
+          <text class="history-date">{{item.date}}</text>
+          <text class="history-value">{{item.value}} {{summary.unit}}</text>
+        </view>
+        <text wx:if="{{index === 0}}" class="latest-badge">最新</text>
+      </view>
+    </view>
+
+    <view class="update-btn" bindtap="onUpdateAssessment">＋ 上传新的体测单</view>
+    <view class="footnote">数据以教练确认后的体测结果为准</view>
+  </block>
+</view>

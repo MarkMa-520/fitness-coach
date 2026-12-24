@@ -1,0 +1,94 @@
+<view class="page-index">
+  <view class="hero-section">
+    <view class="hero-bg"></view>
+    <view class="hero-content">
+      <view class="hero-user" wx:if="{{isLoggedIn}}">
+        <image class="hero-avatar-img" src="{{userInfo.avatarUrl || userInfo.avatar}}" mode="aspectFill" wx:if="{{userInfo.avatarUrl || userInfo.avatar}}" />
+        <view class="hero-avatar-placeholder" wx:else>{{greetingName ? greetingName[0] : (isCoach ? '教' : '健')}}</view>
+        <view class="hero-user-info">
+          <text class="greeting-text">{{greetingName}}，你好</text>
+          <text class="greeting-date">{{isCoach ? '先处理待办，再调整方案' : (bound ? '今天也向目标前进一步' : '先绑定教练，开启专属训练')}}</text>
+        </view>
+      </view>
+      <view class="hero-user" wx:else>
+        <view class="hero-user-info"><text class="greeting-text">健身教练助手</text><text class="greeting-date">训练有计划，反馈有回应</text></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="role-section" wx:if="{{!isLoggedIn}}">
+    <view class="section-heading"><text>选择你的身份</text><text class="section-subtitle">登录后进入对应工作台</text></view>
+    <view class="role-card coach" bindtap="chooseRole" data-role="coach">
+      <view class="role-top"><view class="role-icon">教</view><view class="role-copy"><text class="role-title">我是教练</text><text class="role-subtitle">带教负责人</text></view><text class="role-arrow">›</text></view>
+      <view class="role-desc">管理会员 · 编排计划 · 查看体测 · 饮食监督 · 训练点评</view>
+    </view>
+    <view class="role-card member" bindtap="chooseRole" data-role="member">
+      <view class="role-top"><view class="role-icon">练</view><view class="role-copy"><text class="role-title">我是会员</text><text class="role-subtitle">计划执行者</text></view><text class="role-arrow">›</text></view>
+      <view class="role-desc">今日训练 · 动作学习 · 身体趋势 · 饮食打卡 · 查看教练反馈</view>
+    </view>
+    <button class="login-button" loading="{{loggingIn}}" disabled="{{loggingIn}}" bindtap="onLoginTap">微信登录并继续</button>
+    <view class="login-tip">点击身份卡片即可微信授权登录</view>
+  </view>
+
+  <view wx:if="{{isLoggedIn && isCoach}}" class="dashboard">
+    <view class="section-heading"><text>今日待处理</text><text class="section-subtitle">处理完返回即刷新</text></view>
+    <view class="todo-grid">
+      <view class="todo-card" bindtap="openTask" data-type="assessments"><text class="todo-number">{{dashboard.pendingAssessments || 0}}</text><text class="todo-label">待审体测</text><text class="todo-link">查看并处理 ›</text></view>
+      <view class="todo-card" bindtap="openTask" data-type="diet"><text class="todo-number">{{dashboard.pendingDiet || 0}}</text><text class="todo-label">待点评饮食</text><text class="todo-link">查看并处理 ›</text></view>
+      <view class="todo-card" bindtap="openTask" data-type="logs"><text class="todo-number">{{dashboard.pendingLogs || 0}}</text><text class="todo-label">待点评训练</text><text class="todo-link">查看记录 ›</text></view>
+      <view class="todo-card warning" bindtap="openTask" data-type="members"><text class="todo-number">{{dashboard.inactiveMembers || 0}}</text><text class="todo-label">连续3天未训练</text><text class="todo-link">查看会员 ›</text></view>
+    </view>
+    <view class="coach-actions">
+      <view class="coach-action" bindtap="openTask" data-type="members"><text class="coach-action-icon">👥</text><text class="coach-action-title">会员管理</text><text class="coach-action-desc">{{dashboard.memberCount || 0}} 名会员</text></view>
+      <view class="coach-action" bindtap="onCreatePlan"><text class="coach-action-icon">📋</text><text class="coach-action-title">创建计划</text><text class="coach-action-desc">先选会员再编排</text></view>
+    </view>
+  </view>
+
+  <view wx:if="{{isLoggedIn && !isCoach && !bound}}" class="unbound-card">
+    <view class="unbound-title">连接你的教练</view>
+    <view class="unbound-desc">绑定后才能看到专属训练计划、身体趋势和教练反馈。</view>
+    <button class="primary" bindtap="onTodayPlan">输入绑定码</button>
+  </view>
+
+  <view wx:if="{{isLoggedIn && !isCoach && bound}}" class="member-dashboard">
+    <view class="today-card" bindtap="onTodayPlan">
+      <view class="today-top"><text class="today-label">今日训练</text><text class="status {{dashboard.todayCompleted ? 'done' : ''}}">{{dashboard.todayCompleted ? '已完成' : '待完成'}}</text></view>
+      <view class="today-title">{{dashboard.plan ? dashboard.plan.name : '暂时没有训练计划'}}</view>
+      <view class="today-desc">{{dashboard.plan ? '查看动作、组数与休息时间' : '可以先查看动作库，或等待教练发布'}}</view>
+      <view class="today-button">{{dashboard.plan ? '开始今日训练' : '查看计划'}} ›</view>
+    </view>
+    <view class="sleep-card" bindtap="onSleepTap">
+      <view class="sleep-heading">
+        <text class="sleep-title">🌙 睡眠情况</text>
+        <text class="feedback-more">记录睡眠 ›</text>
+      </view>
+      <block wx:if="{{dashboard.sleep && dashboard.sleep.latest}}">
+        <view class="sleep-main">
+          <text class="sleep-duration">{{sleepDurationText}}</text>
+          <text class="sleep-quality {{sleepQualityClass}}">自评 {{dashboard.sleep.latest.quality}} / 10 分</text>
+        </view>
+        <view class="sleep-meta">{{dashboard.sleep.latest.bedTime}} 入睡 → {{dashboard.sleep.latest.wakeTime}} 醒来 · 近 {{dashboard.sleep.count}} 次平均 {{sleepAvgText}}</view>
+      </block>
+      <view class="sleep-empty" wx:else>记录几点入睡、几点醒来，自动算时长，并给睡眠质量打 1~10 分。</view>
+    </view>
+    <view class="feedback-card" bindtap="onFeedbackTap">
+      <view class="feedback-heading"><text>教练最新反馈</text><text class="feedback-more">查看 ›</text></view>
+      <view class="feedback-text" wx:if="{{dashboard.feedback}}">{{dashboard.feedback.coachFeedback || dashboard.feedback.reviewNote}}</view>
+      <view class="feedback-text muted" wx:else>上传体测单、饮食打卡或训练后，教练的反馈会出现在这里。</view>
+    </view>
+    <view class="member-shortcuts">
+      <view class="shortcut" bindtap="onBodyData"><text class="shortcut-icon">◫</text><text>身体数据</text></view>
+      <view class="shortcut" bindtap="onDietTap"><text class="shortcut-icon">🥗</text><text>饮食打卡</text></view>
+      <view class="shortcut" bindtap="onWorkoutDataTap"><text class="shortcut-icon">↗</text><text>训练数据</text></view>
+      <view class="shortcut" bindtap="onUploadsTap"><text class="shortcut-icon">▧</text><text>体测单</text></view>
+    </view>
+  </view>
+
+  <view class="section" wx:if="{{isLoggedIn && !isCoach && bound}}">
+    <view class="section-header"><text class="section-title">训练动作参考</text><text class="section-more">动作库 ›</text></view>
+    <view class="exercise-row">
+      <view class="exercise-mini" wx:for="{{recommendExercises}}" wx:key="_id"><image class="exercise-mini-img" src="{{item.image || '/assets/placeholder.png'}}" mode="aspectFill" /><text class="exercise-mini-name">{{item.name}}</text></view>
+    </view>
+  </view>
+  <loading visible="{{loading}}" text="加载中..." />
+</view>

@@ -1,0 +1,35 @@
+<!-- pages/profile-edit/profile-edit.wxml -->
+<view class="edit-page">
+  <view class="card">
+    <view class="avatar-block">
+      <button class="avatar-btn" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+        <image wx:if="{{avatar}}" class="avatar-img" src="{{avatar}}" mode="aspectFill" />
+        <view wx:else class="avatar-placeholder">{{isCoach ? '教' : '健'}}</view>
+      </button>
+      <text class="avatar-tip">点击头像，从微信头像或相册选择</text>
+    </view>
+
+    <view class="field">
+      <text class="field-label">昵称</text>
+      <input
+        class="field-input"
+        type="nickname"
+        value="{{nickName}}"
+        maxlength="20"
+        placeholder="{{isCoach ? '如：王教练' : '如：小李'}}"
+        bindinput="onNickInput"
+        bindblur="onNickBlur"
+      />
+      <text class="field-hint">可直接使用微信昵称，或输入你想显示的名字</text>
+    </view>
+  </view>
+
+  <view class="note-card">
+    <text class="note-title">昵称和头像会显示在哪里？</text>
+    <text class="note-line">· 首页顶部：{{isCoach ? '教练' : '会员'}}问候语（如「{{isCoach ? '王教练' : '小李'}}，你好」）</text>
+    <text class="note-line">· 「我的」页顶部个人信息</text>
+    <text class="note-line">· 你提交的体测、打卡、反馈里，方便教练/我识别是谁</text>
+  </view>
+
+  <button class="save-btn" loading="{{saving}}" disabled="{{saving}}" bindtap="onSave">保存资料</button>
+</view>

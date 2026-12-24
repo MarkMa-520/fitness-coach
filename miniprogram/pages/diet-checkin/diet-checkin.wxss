@@ -1,0 +1,31 @@
+.diet-page { min-height: 100vh; background: #F5F6F8; padding: 24rpx 32rpx 60rpx; box-sizing: border-box; }
+.summary-card { display: flex; background: #1A1A2E; border-radius: 22rpx; padding: 32rpx 0; margin-bottom: 24rpx; }
+.summary-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10rpx; }
+.num { color: #FFF; font-size: 44rpx; font-weight: 700; }
+.label { color: #AEB4C0; font-size: 23rpx; }
+.form-card { background: #FFF; border-radius: 22rpx; padding: 28rpx; }
+.card-title { font-size: 34rpx; font-weight: 600; margin-bottom: 22rpx; }
+.field-row { display: flex; align-items: center; justify-content: space-between; min-height: 86rpx; border-bottom: 1rpx solid #EEF0F3; }
+.label { color: #777; font-size: 27rpx; }
+.selector { font-size: 29rpx; }
+.food-input { width: 100%; height: 160rpx; background: #F7F8FA; border-radius: 12rpx; padding: 20rpx; box-sizing: border-box; margin: 24rpx 0; font-size: 28rpx; }
+.photo-row { display: flex; align-items: center; gap: 20rpx; }
+.photo-button { padding: 18rpx 24rpx; border: 1rpx dashed #AAB4BF; border-radius: 12rpx; color: #00A868; font-size: 26rpx; }
+.photo-preview { width: 100rpx; height: 100rpx; border-radius: 12rpx; }
+.remove-photo { color: #D32F2F; font-size: 25rpx; padding: 12rpx 16rpx; }
+.quality-row { margin-top: 26rpx; }
+.radio-group { display: flex; gap: 32rpx; margin-top: 16rpx; }
+.radio { display: inline-flex; align-items: center; font-size: 27rpx; }
+.submit { margin-top: 32rpx; background: #00C97B; color: #FFF; border-radius: 14rpx; font-size: 30rpx; }
+.submit[disabled] { opacity: .6; }
+.list-title { font-size: 32rpx; font-weight: 600; margin: 36rpx 0 20rpx; }
+.empty { text-align: center; color: #999; font-size: 26rpx; padding: 50rpx 0; }
+.record { background: #FFF; border-radius: 18rpx; padding: 24rpx; margin-bottom: 18rpx; }
+.record-head { display: flex; justify-content: space-between; align-items: center; }
+.head-right { display: flex; align-items: center; gap: 20rpx; }
+.delete-btn { color: #D32F2F; font-size: 24rpx; padding: 8rpx 12rpx; border: 1rpx solid #F3C7C7; border-radius: 8rpx; }
+.meal { color: #00A868; font-size: 30rpx; font-weight: 600; }
+.date { color: #999; font-size: 24rpx; }
+.content { color: #444; font-size: 28rpx; line-height: 1.6; margin-top: 16rpx; }
+.record-photo { width: 180rpx; height: 180rpx; border-radius: 12rpx; margin-top: 16rpx; }
+.review { background: #F0FBF6; color: #008A55; border-radius: 10rpx; padding: 16rpx; font-size: 25rpx; margin-top: 16rpx; }

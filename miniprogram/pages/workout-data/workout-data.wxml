@@ -1,0 +1,75 @@
+<view class="data-page">
+  <block wx:if="{{coachMode}}">
+    <view class="hero-card"><view class="hero-label">训练记录点评</view><view class="hero-caption">会员打卡后会带着训练感受和自评分推送给你，点评会显示在会员的训练数据页</view></view>
+    <view class="panel">
+      <view class="panel-title">会员训练记录</view>
+      <view class="empty" wx:if="{{records.length === 0}}">暂无训练记录。</view>
+      <view class="record coach-record" wx:for="{{records}}" wx:key="_id">
+        <view class="record-main">
+          <text class="record-name">{{item.nameText}}</text>
+          <text class="record-date">{{item.dateText}}{{item.memberName ? ' · ' + item.memberName : ''}}</text>
+        </view>
+        <text class="record-duration">{{item.durationText}}</text>
+        <view class="self-rating" wx:if="{{item.rating}}">会员自评：{{item.rating}} / 10 分<text class="rating-hint" wx:if="{{item.ratingText}}">（{{item.ratingText}}）</text></view>
+        <view class="member-feedback" wx:if="{{item.feedback}}">会员感受：{{item.feedback}}</view>
+        <view class="coach-review" wx:if="{{item.reviewNote}}">已点评：{{item.reviewNote}}</view>
+        <button class="review-button" size="mini" data-id="{{item._id}}" bindtap="onReview">{{item.reviewNote ? '修改点评' : '训练后点评'}}</button>
+      </view>
+    </view>
+    <view class="review-panel" wx:if="{{reviewId}}">
+      <textarea class="textarea" value="{{reviewNote}}" maxlength="300" placeholder="写下本次训练的反馈" bindinput="onReviewInput" />
+      <button class="save-btn" loading="{{saving}}" bindtap="saveReview">发送点评</button>
+    </view>
+  </block>
+  <block wx:else>
+    <view class="hero-card">
+      <view class="hero-label">累计训练</view>
+      <view class="hero-number">{{stats.totalWorkouts}}<text class="unit">天</text></view>
+      <view class="hero-caption">累计打卡 {{stats.totalLogs}} 次 · 连续打卡 {{stats.streakDays}} 天 · 本周 {{stats.weekCount}} 天</view>
+      <view class="hero-caption">累计时长 {{stats.totalDuration}} 分钟</view>
+    </view>
+    <view class="metric-grid">
+      <view class="metric"><text class="metric-value">{{stats.todayCount}}</text><text class="metric-label">今日训练打卡</text></view>
+      <view class="metric"><text class="metric-value">{{stats.weekCount}}</text><text class="metric-label">本周打卡天数</text></view>
+    </view>
+    <view class="panel">
+      <view class="panel-title">近 7 天</view>
+      <view class="chart">
+        <view class="bar-item" wx:for="{{week}}" wx:key="date">
+          <text class="bar-value">{{item.duration ? item.duration : ''}}</text>
+          <view class="bar-track"><view class="bar {{item.completed ? 'done' : ''}}" style="height: {{item.height}}rpx;"></view></view>
+          <text class="bar-day {{item.completed ? 'active' : ''}} {{item.isToday ? 'today' : ''}}">{{item.weekday}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="panel">
+      <view class="panel-title">{{planId ? '今日训练打卡' : '补记一次训练'}}</view>
+      <view class="plan-tip" wx:if="{{planId}}">来自教练发布的训练计划，名称和时长已自动带入，确认后保存即可打卡。</view>
+      <input class="input" value="{{workoutName}}" maxlength="40" placeholder="训练名称（选填）" bindinput="onNameInput" />
+      <view class="duration-row"><input class="input" type="number" value="{{duration}}" maxlength="3" placeholder="时长" bindinput="onDurationInput" /><text class="unit-label">分钟</text></view>
+      <view class="rating-block">
+        <text class="rating-label">本次训练感受（1~10 分）</text>
+        <view class="rating-grid">
+          <view class="rating-item {{rating === item ? 'active' : ''}}" wx:for="{{ratingScores}}" wx:key="*this" data-score="{{item}}" bindtap="onRatingTap">{{item}}</view>
+        </view>
+      </view>
+      <textarea class="textarea" value="{{feedback}}" maxlength="200" placeholder="训练感受（选填）：比如哪个动作吃力、状态如何" bindinput="onFeedbackInput" />
+      <button class="save-btn" loading="{{saving}}" disabled="{{saving}}" bindtap="saveWorkout">{{planId ? '保存并提交打卡' : '保存训练记录'}}</button>
+    </view>
+    <view class="panel">
+      <view class="panel-title">打卡记录</view>
+      <view class="empty" wx:if="{{records.length === 0}}">还没有训练记录。</view>
+      <view class="record member-record" wx:for="{{records}}" wx:key="_id">
+        <view class="record-main">
+          <text class="record-name">{{item.nameText}}</text>
+          <text class="record-date">{{item.dateText}}</text>
+        </view>
+        <text class="record-duration">{{item.durationText}}</text>
+        <view class="self-rating" wx:if="{{item.rating}}">本次自评：{{item.rating}} / 10 分</view>
+        <view class="member-feedback" wx:if="{{item.feedback}}">训练感受：{{item.feedback}}</view>
+        <view class="member-review" wx:if="{{item.reviewNote}}">教练点评：{{item.reviewNote}}</view>
+        <view class="waiting-review" wx:elif="{{item.planId && item.duration}}">已推送给教练，等待训练后评价</view>
+      </view>
+    </view>
+  </block>
+</view>

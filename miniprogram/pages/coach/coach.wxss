@@ -1,0 +1,373 @@
+/* pages/coach/coach.wxss */
+.page-coach {
+  min-height: 100vh;
+  padding-bottom: 160rpx;
+}
+
+/* Overview */
+.coach-overview {
+  position: relative;
+  overflow: hidden;
+}
+
+.overview-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 280rpx;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  border-radius: 0 0 48rpx 48rpx;
+}
+
+.overview-content {
+  position: relative;
+  padding: 40rpx 32rpx;
+}
+
+.overview-title {
+  font-size: 38rpx;
+  font-weight: 700;
+  color: #fff;
+  display: block;
+  margin-bottom: 32rpx;
+}
+
+.overview-stats {
+  display: flex;
+  justify-content: space-between;
+}
+
+.ov-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ov-num {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #fff;
+}
+
+.ov-label {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.7);
+  margin-top: 6rpx;
+}
+
+/* 绑定码引导 */
+.bind-guide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 24rpx 32rpx 0;
+  padding: 28rpx;
+  background: #fff;
+  border-radius: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.bind-guide-main {
+  flex: 1;
+  min-width: 0;
+  padding-right: 20rpx;
+}
+
+.bind-guide-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 8rpx;
+}
+
+.bind-guide-desc {
+  display: block;
+  font-size: 23rpx;
+  line-height: 1.5;
+  color: var(--color-text-light);
+}
+
+.bind-guide-btn {
+  flex-shrink: 0;
+  padding: 16rpx 22rpx;
+  border-radius: 32rpx;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 24rpx;
+}
+
+.member-bind-row {
+  display: flex;
+  align-items: center;
+  margin-top: 12rpx;
+  padding: 10rpx 14rpx;
+  border-radius: 12rpx;
+  background: rgba(0, 217, 126, 0.08);
+}
+
+.member-bind-label {
+  font-size: 21rpx;
+  color: var(--color-text-light);
+  margin-right: 12rpx;
+}
+
+.member-bind-code {
+  flex: 1;
+  font-size: 26rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  color: var(--color-primary);
+}
+
+.member-bind-copy {
+  font-size: 21rpx;
+  color: var(--color-primary);
+}
+
+/* Search */
+.search-bar {
+  padding: 24rpx 32rpx;
+}
+
+.search-input-wrap {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 36rpx;
+  padding: 18rpx 28rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.search-icon {
+  font-size: 28rpx;
+  margin-right: 12rpx;
+}
+
+.search-input {
+  flex: 1;
+  font-size: 28rpx;
+}
+
+.search-clear {
+  font-size: 28rpx;
+  color: var(--color-text-light);
+}
+
+/* Member list */
+.member-list {
+  padding: 0 32rpx;
+}
+
+.member-card {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.member-card:active {
+  background: #fafafa;
+}
+
+.member-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+  margin-right: 24rpx;
+}
+
+.member-avatar {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  background: #f0f0f0;
+}
+
+.member-status {
+  position: absolute;
+  bottom: 4rpx;
+  right: 4rpx;
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 50%;
+  border: 4rpx solid #fff;
+}
+
+.member-status.active {
+  background: var(--color-success);
+}
+
+.member-status.inactive {
+  background: var(--color-text-light);
+}
+
+.member-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.member-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 8rpx;
+}
+
+.member-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.member-tag {
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 12rpx;
+  background: rgba(233, 69, 96, 0.1);
+  color: var(--color-primary);
+}
+
+.member-meta {
+  display: flex;
+  gap: 20rpx;
+  margin-bottom: 4rpx;
+}
+
+.meta-text {
+  font-size: 22rpx;
+  color: var(--color-text-light);
+}
+
+.coach-actions { display: flex; align-items: center; gap: 12rpx; }
+.member-upload { flex-shrink: 0; padding: 10rpx 16rpx; border: 1rpx solid #00C97B; color: #00A868; border-radius: 10rpx; font-size: 22rpx; }
+
+.member-arrow {
+  font-size: 40rpx;
+  color: var(--color-text-light);
+  margin-left: 16rpx;
+}
+
+/* 标题行 + 同步按钮 */
+.ov-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 32rpx;
+}
+
+.overview-title {
+  margin-bottom: 0;
+}
+
+.sync-btn {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 12rpx 24rpx;
+  border-radius: 32rpx;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1rpx solid rgba(255, 255, 255, 0.28);
+}
+
+.sync-btn:active {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.sync-btn.disabled {
+  opacity: 0.6;
+}
+
+.sync-icon {
+  font-size: 26rpx;
+  color: #fff;
+}
+
+.sync-text {
+  font-size: 24rpx;
+  color: #fff;
+}
+
+/* 首字母头像 */
+.member-avatar-text {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #00d97e 0%, #00b368 100%);
+  color: #fff;
+  font-size: 40rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.member-no {
+  font-size: 22rpx;
+  color: var(--color-text-light);
+  padding: 2rpx 12rpx;
+  background: #f2f3f5;
+  border-radius: 8rpx;
+}
+
+/* 标签行 */
+.member-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-bottom: 8rpx;
+}
+
+.tag-status {
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 12rpx;
+  background: rgba(0, 217, 126, 0.12);
+  color: #00a862;
+}
+
+.tag-goal {
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 12rpx;
+  background: rgba(24, 95, 165, 0.1);
+  color: #185fa5;
+}
+
+/* 体重变化 */
+.delta.up {
+  color: #d85a30;
+}
+
+.delta.down {
+  color: #00a862;
+}
+
+.delta.flat {
+  color: var(--color-text-light);
+}
+
+/* FAB */
+.fab {
+  position: fixed;
+  right: 40rpx;
+  bottom: calc(env(safe-area-inset-bottom) + 40rpx);
+  padding: 24rpx 40rpx;
+  background: var(--color-primary);
+  border-radius: 40rpx;
+  box-shadow: 0 8rpx 24rpx rgba(233, 69, 96, 0.4);
+  z-index: 99;
+}
+
+.fab:active {
+  transform: scale(0.96);
+}
+
+.fab-text {
+  color: #fff;
+  font-size: 28rpx;
+  font-weight: 600;
+}

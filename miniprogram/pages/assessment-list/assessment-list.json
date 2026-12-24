@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "体测记录",
+  "usingComponents": {
+    "loading": "/components/loading/loading",
+    "empty-state": "/components/empty-state/empty-state"
+  }
+}

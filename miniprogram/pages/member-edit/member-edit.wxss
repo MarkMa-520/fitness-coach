@@ -1,0 +1,11 @@
+.page { min-height: 100vh; padding: 24rpx; background: #f5f7fb; }
+.card { background: #fff; border-radius: 20rpx; padding: 8rpx 28rpx; }
+.field { padding: 26rpx 0; border-bottom: 1rpx solid #eef0f5; }
+.label { display: block; font-size: 26rpx; color: #667085; margin-bottom: 14rpx; }
+input, textarea { width: 100%; font-size: 30rpx; color: #172033; }
+textarea { height: 150rpx; }
+.save { margin-top: 32rpx; background: #7c5cff; color: #fff; border-radius: 16rpx; }
+.bind-card { margin-top: 24rpx; padding: 28rpx; }
+.bind-title { font-size: 26rpx; color: #667085; }
+.bind-code { display: block; margin: 18rpx 0; font-size: 46rpx; font-weight: 700; letter-spacing: 6rpx; color: #6547e8; }
+.bind-tip { font-size: 24rpx; line-height: 1.6; color: #98a2b3; }

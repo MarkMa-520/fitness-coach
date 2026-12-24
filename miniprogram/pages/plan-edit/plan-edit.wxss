@@ -1,0 +1,391 @@
+/* pages/plan-edit/plan-edit.wxss */
+.page-plan-edit {
+  min-height: 100vh;
+  padding: 24rpx 32rpx;
+  padding-bottom: 200rpx;
+}
+
+/* Section */
+.section {
+  margin-bottom: 32rpx;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.section-count {
+  font-size: 26rpx;
+  color: var(--color-text-light);
+}
+
+/* Form */
+.form-card {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 8rpx 28rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.form-item {
+  padding: 24rpx 0;
+  border-bottom: 2rpx solid #f5f5f5;
+}
+
+.form-item:last-child {
+  border-bottom: none;
+}
+
+.form-label {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--color-text);
+  display: block;
+  margin-bottom: 16rpx;
+}
+
+.form-input {
+  width: 100%;
+  font-size: 28rpx;
+  color: var(--color-text);
+  padding: 8rpx 0;
+}
+
+.form-textarea {
+  width: 100%;
+  font-size: 28rpx;
+  color: var(--color-text);
+  padding: 8rpx 0;
+  min-height: 100rpx;
+  line-height: 1.6;
+}
+
+/* Option group */
+.option-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.option-item {
+  padding: 14rpx 28rpx;
+  border-radius: 28rpx;
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+  background: #f5f5f5;
+  transition: all 0.2s;
+}
+
+.option-item.active {
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Duration */
+.duration-control {
+  display: flex;
+  align-items: center;
+}
+
+.duration-value {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: var(--color-primary);
+  width: 80rpx;
+  text-align: center;
+}
+
+.duration-slider {
+  flex: 1;
+  margin: 0 16rpx;
+}
+
+/* Template bar */
+.template-bar {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 28rpx;
+  background: rgba(233, 69, 96, 0.06);
+  border-radius: 20rpx;
+  margin-bottom: 32rpx;
+}
+
+.template-bar:active {
+  background: rgba(233, 69, 96, 0.12);
+}
+
+.template-icon {
+  font-size: 32rpx;
+  margin-right: 16rpx;
+}
+
+.template-text {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.template-arrow {
+  font-size: 36rpx;
+  color: var(--color-primary);
+}
+
+/* Exercise edit items */
+.exercise-edit-card {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 24rpx 28rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.exercise-card-head {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 2rpx solid #f5f5f5;
+}
+
+.exercise-seq {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.exercise-tag {
+  font-size: 22rpx;
+  color: #5A6B7C;
+  background: #EDF1F5;
+  padding: 4rpx 14rpx;
+  border-radius: 20rpx;
+}
+
+.exercise-tag.custom {
+  color: #007A4D;
+  background: #E8F8F0;
+}
+
+.exercise-tools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.tool {
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+}
+
+.tool.danger {
+  color: #D32F2F;
+}
+
+.exercise-field {
+  margin-top: 18rpx;
+}
+
+.exercise-label {
+  display: block;
+  font-size: 24rpx;
+  color: var(--color-text-light);
+  margin-bottom: 8rpx;
+}
+
+.exercise-input {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 28rpx;
+  color: var(--color-text);
+  background: #f7f8fa;
+  border-radius: 12rpx;
+  padding: 14rpx 18rpx;
+}
+
+.exercise-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  margin-top: 18rpx;
+}
+
+.metric {
+  width: calc(50% - 8rpx);
+  flex: none;
+  min-width: 0;
+}
+
+.add-exercise-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  padding: 28rpx;
+  background: #fff;
+  border: 4rpx dashed var(--color-border);
+  border-radius: 24rpx;
+  font-size: 28rpx;
+  color: var(--color-text-secondary);
+  margin-top: 20rpx;
+}
+
+.add-exercise-btn:active {
+  background: #fafafa;
+}
+
+.add-icon {
+  font-size: 36rpx;
+  font-weight: 300;
+}
+
+/* Bottom bar */
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  gap: 20rpx;
+  padding: 20rpx 32rpx;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 20rpx);
+  background: #fff;
+  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
+  z-index: 100;
+}
+
+.bottom-bar .btn {
+  padding: 24rpx 0;
+}
+
+.bottom-bar .btn-secondary {
+  width: 200rpx;
+}
+
+/* Assessment */
+.section-actions {
+  display: flex;
+  gap: 24rpx;
+}
+
+.action-text {
+  font-size: 26rpx;
+  color: var(--color-primary);
+}
+
+.assessment-summary {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 20rpx 0;
+}
+
+.assessment-item {
+  width: 50%;
+  padding: 16rpx 0;
+}
+
+.assessment-label {
+  display: block;
+  font-size: 24rpx;
+  color: var(--color-text-light);
+  margin-bottom: 8rpx;
+}
+
+.assessment-value {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.assessment-suggestion {
+  padding: 20rpx 0;
+  border-top: 2rpx solid #f5f5f5;
+  font-size: 26rpx;
+  color: var(--color-text);
+  line-height: 1.6;
+}
+
+.suggestion-label {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.assessment-date {
+  padding: 16rpx 0;
+  font-size: 24rpx;
+  color: var(--color-text-light);
+  border-top: 2rpx solid #f5f5f5;
+}
+
+.upload-ref {
+  display: flex;
+  gap: 24rpx;
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.upload-ref-thumb {
+  width: 160rpx;
+  height: 200rpx;
+  border-radius: 12rpx;
+  background: #f0f2f5;
+  flex-shrink: 0;
+}
+
+.upload-ref-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.upload-ref-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.upload-ref-meta {
+  font-size: 24rpx;
+  color: var(--color-text-light);
+  margin-top: 8rpx;
+}
+
+.upload-ref-tip {
+  font-size: 24rpx;
+  color: #007A4D;
+  margin-top: 8rpx;
+}
+
+.upload-ref-info .btn {
+  margin-top: 16rpx;
+  align-self: flex-start;
+}
+
+.empty-assessment {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48rpx 28rpx;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: var(--color-text-light);
+  margin-bottom: 24rpx;
+}

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "录入体测",
+  "usingComponents": {
+    "loading": "/components/loading/loading"
+  }
+}

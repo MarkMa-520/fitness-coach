@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "empty-state": "/components/empty-state/empty-state",
+    "loading": "/components/loading/loading"
+  },
+  "navigationBarTitleText": "会员管理",
+  "enablePullDownRefresh": true
+}

@@ -1,0 +1,160 @@
+/* components/exercise-card/exercise-card.wxss */
+.exercise-card {
+  display: flex;
+  align-items: stretch;
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+  position: relative;
+  overflow: hidden;
+}
+
+.exercise-card:active {
+  background: #f9f9f9;
+}
+
+.card-left {
+  position: relative;
+  flex-shrink: 0;
+  margin-right: 24rpx;
+}
+
+.exercise-img {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 16rpx;
+  background: #f0f0f0;
+}
+
+.exercise-index {
+  position: absolute;
+  top: 8rpx;
+  left: 8rpx;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.exercise-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 320rpx;
+}
+
+.difficulty-badge {
+  font-size: 20rpx;
+  color: #fff;
+  padding: 4rpx 12rpx;
+  border-radius: 12rpx;
+  flex-shrink: 0;
+}
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 8rpx;
+}
+
+.tag {
+  font-size: 22rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 16rpx;
+  margin-right: 10rpx;
+}
+
+.tag-primary {
+  background: rgba(233, 69, 96, 0.1);
+  color: var(--color-primary);
+}
+
+.tag-success {
+  background: rgba(39, 174, 96, 0.1);
+  color: var(--color-success);
+}
+
+.card-sets {
+  display: flex;
+  align-items: center;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+}
+
+.set-item {
+  font-weight: 500;
+}
+
+.set-divider {
+  margin: 0 8rpx;
+  color: var(--color-text-light);
+}
+
+.card-desc {
+  font-size: 22rpx;
+  color: var(--color-text-light);
+  margin-top: 6rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8rpx;
+  margin-left: 16rpx;
+}
+
+.action-btn {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 50%;
+  background: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: var(--color-text-secondary);
+  transition: all 0.15s;
+}
+
+.action-btn:active {
+  background: #e0e0e0;
+}
+
+.action-btn.danger {
+  background: rgba(231, 76, 60, 0.1);
+  color: var(--color-danger);
+}
+
+.action-btn.danger:active {
+  background: rgba(231, 76, 60, 0.2);
+}

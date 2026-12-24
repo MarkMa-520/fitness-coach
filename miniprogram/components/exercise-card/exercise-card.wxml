@@ -1,0 +1,41 @@
+<!-- components/exercise-card/exercise-card.wxml -->
+<view class="exercise-card" bindtap="onTap">
+  <view class="card-left">
+    <image class="exercise-img" src="{{exercise.image || '/assets/placeholder.png'}}" mode="aspectFill" />
+    <view class="exercise-index" wx:if="{{mode === 'edit' && exercise._index}}">{{exercise._index}}</view>
+  </view>
+
+  <view class="card-body">
+    <view class="card-header">
+      <text class="exercise-name">{{exercise.name}}</text>
+      <view class="difficulty-badge" style="background: {{exercise.difficultyColor || '#f39c12'}}">
+        {{exercise.difficultyLabel || '进阶'}}
+      </view>
+    </view>
+
+    <view class="card-tags">
+      <text class="tag tag-primary" wx:if="{{exercise.muscleGroup}}">{{exercise.muscleGroup}}</text>
+      <text class="tag tag-success" wx:if="{{exercise.equipment}}">{{exercise.equipment}}</text>
+    </view>
+
+    <view class="card-sets" wx:if="{{exercise.sets || exercise.reps || exercise.duration || exercise.rest || exercise.weight || exercise.rm}}">
+      <text class="set-item" wx:if="{{exercise.sets}}">{{exercise.sets}}组</text>
+      <text class="set-divider" wx:if="{{exercise.reps}}">×</text>
+      <text class="set-item" wx:if="{{exercise.reps}}">{{exercise.reps}}次</text>
+      <text class="set-divider" wx:if="{{exercise.duration}}">·</text>
+      <text class="set-item" wx:if="{{exercise.duration}}">{{exercise.duration}}秒</text>
+      <text class="set-divider" wx:if="{{exercise.rest}}">·</text>
+      <text class="set-item" wx:if="{{exercise.rest}}">休息{{exercise.rest}}秒</text>
+      <text class="set-divider" wx:if="{{exercise.weight || exercise.rm}}">·</text>
+      <text class="set-item" wx:if="{{exercise.weight || exercise.rm}}">{{exercise.weight || exercise.rm}}</text>
+    </view>
+
+    <view class="card-desc" wx:if="{{exercise.description}}">{{exercise.description}}</view>
+  </view>
+
+  <view class="card-actions" wx:if="{{mode === 'edit'}}" catchtap="">
+    <view class="action-btn" catchtap="onMoveUp">↑</view>
+    <view class="action-btn" catchtap="onMoveDown">↓</view>
+    <view class="action-btn danger" catchtap="onDelete">✕</view>
+  </view>
+</view>

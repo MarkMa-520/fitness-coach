@@ -1,0 +1,106 @@
+<!-- pages/plan/plan.wxml -->
+<view class="page-plan">
+  <!-- Tab 栏 -->
+  <view class="tab-bar">
+    <view
+      class="tab-item {{activeTab === item.value ? 'active' : ''}}"
+      wx:for="{{tabs}}"
+      wx:key="value"
+      data-value="{{item.value}}"
+      bindtap="onTabTap"
+    >
+      {{item.label}}
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <loading visible="{{loading}}" />
+
+  <!-- 未登录提示 -->
+  <view class="plan-list" wx:if="{{!loading && !isLoggedIn}}">
+    <empty-state
+      icon="🔒"
+      title="请先登录"
+      description="登录后查看你的训练计划"
+      actionText="去登录"
+      bind:action="onLoginTap"
+    />
+  </view>
+
+  <!-- 计划列表 -->
+  <view class="plan-list" wx:if="{{!loading && isLoggedIn}}">
+    <empty-state
+      wx:if="{{plans.length === 0 && isCoach && activeTab === 'draft'}}"
+      icon="📝"
+      title="草稿箱为空"
+      description="创建并保存的计划先进入草稿箱，审核发布后会员端才显示进行中"
+      actionText="创建计划"
+      bind:action="onCreatePlan"
+    />
+
+    <empty-state
+      wx:elif="{{plans.length === 0 && isCoach}}"
+      icon="📋"
+      title="暂无计划"
+      description="{{activeTab === 'active' ? '在草稿箱审核发布后显示在这里；会员完成打卡后自动移入已完成' : '会员完成训练打卡，或计划被新计划替换归档后会显示在这里'}}"
+    />
+
+    <empty-state
+      wx:elif="{{plans.length === 0}}"
+      icon="📋"
+      title="{{activeTab === 'completed' ? '还没有完成的计划' : '暂无训练计划'}}"
+      description="{{activeTab === 'completed' ? '完成今日训练打卡后，计划会从进行中移到已完成' : '等待教练发布训练计划'}}"
+    />
+
+    <view
+      class="plan-item"
+      wx:for="{{plans}}"
+      wx:key="_id"
+      data-id="{{item._id}}"
+      bindtap="onPlanTap"
+    >
+      <view class="plan-item-header">
+        <view class="plan-item-name">{{item.name}}</view>
+        <view class="plan-item-difficulty">{{item.difficultyLabel}}</view>
+      </view>
+
+      <view class="plan-item-member" wx:if="{{isCoach && item.memberName}}">会员：{{item.memberName}}</view>
+
+      <view class="plan-item-meta">
+        <text class="plan-meta-item">⏱ {{item.durationText}}</text>
+        <text class="plan-meta-item">💪 {{item.exerciseCount}}个动作</text>
+        <text class="plan-meta-item" wx:if="{{item.goalLabel}}">🎯 {{item.goalLabel}}</text>
+      </view>
+
+      <view class="plan-item-desc" wx:if="{{item.description}}">{{item.description}}</view>
+
+      <view class="plan-status-note {{item.completedByMember ? 'done' : ''}}" wx:if="{{item.statusNote}}">{{item.statusNote}}</view>
+
+      <view class="plan-item-footer">
+        <view class="plan-item-date" wx:if="{{item.updatedAt}}">更新于 {{item.updatedAt}}</view>
+        <view class="plan-item-actions">
+          <block wx:if="{{isCoach && activeTab === 'draft'}}">
+            <view class="btn btn-secondary btn-sm" data-id="{{item._id}}" catchtap="onDeletePlan">删除</view>
+            <view class="btn btn-primary btn-sm" data-id="{{item._id}}" data-name="{{item.name}}" catchtap="onPublish">
+              {{publishingId === item._id ? '发布中...' : '审核发布'}}
+            </view>
+          </block>
+          <block wx:elif="{{isCoach}}">
+            <view class="btn {{item.status === 'archived' ? 'btn-secondary' : 'btn-primary'}} btn-sm">{{item.status === 'archived' ? '查看计划' : '编辑计划'}}</view>
+          </block>
+          <block wx:else>
+            <view class="btn btn-primary btn-sm" data-id="{{item._id}}" catchtap="onStartWorkout" wx:if="{{activeTab === 'active'}}">
+              训练打卡
+            </view>
+            <view class="btn btn-secondary btn-sm" data-id="{{item._id}}" catchtap="onViewDetail">查看详情</view>
+          </block>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 教练创建按钮 -->
+  <view class="fab" bindtap="onCreatePlan" wx:if="{{isCoach && isLoggedIn}}">
+    <text class="fab-icon">+</text>
+  </view>
+</view>

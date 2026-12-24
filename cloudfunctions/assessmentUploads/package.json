@@ -1,0 +1,9 @@
+{
+  "name": "assessmentUploads",
+  "version": "1.0.0",
+  "description": "体测单图片上传与查看",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

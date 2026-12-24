@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "exercise-card": "/components/exercise-card/exercise-card",
+    "empty-state": "/components/empty-state/empty-state",
+    "loading": "/components/loading/loading"
+  },
+  "enablePullDownRefresh": true
+}

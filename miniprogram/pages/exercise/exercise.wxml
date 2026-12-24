@@ -1,0 +1,125 @@
+<!-- pages/exercise/exercise.wxml -->
+<view class="page-exercise">
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-input-wrap">
+      <text class="search-icon">🔍</text>
+      <input 
+        class="search-input" 
+        placeholder="搜索动作名称或肌群" 
+        value="{{searchKeyword}}"
+        bindinput="onSearch"
+        confirm-type="search"
+      />
+      <text class="search-clear" wx:if="{{searchKeyword}}" bindtap="onClearSearch">✕</text>
+    </view>
+  </view>
+
+  <!-- 肌群筛选 -->
+  <scroll-view class="group-filter" scroll-x enable-flex>
+    <view 
+      class="group-item {{activeGroup === item.value ? 'active' : ''}}" 
+      wx:for="{{muscleGroups}}" 
+      wx:key="value"
+      data-value="{{item.value}}"
+      bindtap="onGroupTap"
+    >
+      {{item.label}}
+    </view>
+  </scroll-view>
+
+  <!-- 加载中 -->
+  <loading visible="{{loading}}" />
+
+  <!-- 动作列表 -->
+  <view class="exercise-list" wx:if="{{!loading}}">
+    <empty-state 
+      wx:if="{{filteredExercises.length === 0}}" 
+      icon="🏋️" 
+      title="未找到动作" 
+      description="试试其他关键词或筛选条件"
+    />
+
+    <exercise-card 
+      wx:for="{{filteredExercises}}" 
+      wx:key="_id"
+      exercise="{{item}}"
+      mode="display"
+      data-id="{{item._id}}"
+      bind:tap="onExerciseTap"
+    />
+  </view>
+
+  <!-- 动作详情弹窗 -->
+  <view class="detail-mask" wx:if="{{showDetail}}" bindtap="onCloseDetail">
+    <view class="detail-panel" catchtap="">
+      <view class="detail-header">
+        <text class="detail-title">{{currentExercise.name}}</text>
+        <view class="detail-close" bindtap="onCloseDetail">✕</view>
+      </view>
+
+      <image 
+        class="detail-image" 
+        src="{{currentExercise.image || '/assets/placeholder.png'}}" 
+        mode="aspectFill" 
+        wx:if="{{currentExercise.image}}"
+      />
+
+      <view class="detail-tags">
+        <view class="detail-tag" style="background: {{currentExercise.difficultyColor}}20; color: {{currentExercise.difficultyColor}}">
+          {{currentExercise.difficultyLabel}}
+        </view>
+        <view class="detail-tag tag-primary" wx:if="{{currentExercise.muscleGroup}}">
+          {{currentExercise.muscleGroup}}
+        </view>
+        <view class="detail-tag tag-success" wx:if="{{currentExercise.equipment}}">
+          🏋️ {{currentExercise.equipment}}
+        </view>
+      </view>
+
+      <view class="detail-params" wx:if="{{currentExercise.sets || currentExercise.reps || currentExercise.rest || currentExercise.duration || currentExercise.weight || currentExercise.rm}}">
+        <view class="param-item" wx:if="{{currentExercise.sets}}">
+          <text class="param-value">{{currentExercise.sets}}</text>
+          <text class="param-label">组</text>
+        </view>
+        <view class="param-item" wx:if="{{currentExercise.reps}}">
+          <text class="param-value">{{currentExercise.reps}}</text>
+          <text class="param-label">次/组</text>
+        </view>
+        <view class="param-item" wx:if="{{currentExercise.rest}}">
+          <text class="param-value">{{currentExercise.rest}}</text>
+          <text class="param-label">休息(秒)</text>
+        </view>
+        <view class="param-item" wx:if="{{currentExercise.duration}}">
+          <text class="param-value">{{currentExercise.duration}}</text>
+          <text class="param-label">持续(秒)</text>
+        </view>
+        <view class="param-item" wx:if="{{currentExercise.weight || currentExercise.rm}}">
+          <text class="param-value">{{currentExercise.weight || currentExercise.rm}}</text>
+          <text class="param-label">重量/RM</text>
+        </view>
+      </view>
+
+      <view class="detail-section" wx:if="{{currentExercise.description}}">
+        <text class="detail-section-title">动作描述</text>
+        <text class="detail-text">{{currentExercise.description}}</text>
+      </view>
+
+      <view class="detail-section" wx:if="{{currentExercise.tips && currentExercise.tips.length}}">
+        <text class="detail-section-title">训练要点</text>
+        <view class="detail-tips">
+          <view class="tip-item" wx:for="{{currentExercise.tips}}" wx:key="*this">• {{item}}</view>
+        </view>
+      </view>
+
+      <view class="detail-section" wx:if="{{currentExercise.cautions}}">
+        <text class="detail-section-title">注意事项</text>
+        <text class="detail-text detail-caution">{{currentExercise.cautions}}</text>
+      </view>
+
+      <view class="detail-actions">
+        <view class="btn btn-primary btn-block" bindtap="onAddToPlan">加入计划</view>
+      </view>
+    </view>
+  </view>
+</view>

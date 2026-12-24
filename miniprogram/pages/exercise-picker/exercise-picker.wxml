@@ -1,0 +1,87 @@
+<!-- pages/exercise-picker/exercise-picker.wxml -->
+<view class="page-picker">
+  <!-- 已选栏 -->
+  <view class="selected-bar" wx:if="{{selectedExercises.length > 0}}">
+    <scroll-view class="selected-scroll" scrollx enable-flex>
+      <view 
+        class="selected-chip" 
+        wx:for="{{selectedExercises}}" 
+        wx:key="_id"
+      >
+        <text class="chip-text">{{item.name}}</text>
+        <text class="chip-remove" data-id="{{item._id}}" bindtap="onRemoveSelected">✕</text>
+      </view>
+    </scroll-view>
+    <view class="selected-count">
+      <text class="count-num">{{selectedExercises.length}}</text>
+      <text class="count-label">已选</text>
+    </view>
+  </view>
+
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-input-wrap">
+      <text class="search-icon">🔍</text>
+      <input 
+        class="search-input" 
+        placeholder="搜索动作" 
+        value="{{searchKeyword}}"
+        bindinput="onSearch"
+      />
+      <text class="search-clear" wx:if="{{searchKeyword}}" bindtap="onClearSearch">✕</text>
+    </view>
+  </view>
+
+  <!-- 肌群筛选 -->
+  <scroll-view class="group-filter" scrollx enable-flex>
+    <view 
+      class="group-item {{activeGroup === item.value ? 'active' : ''}}" 
+      wx:for="{{muscleGroups}}" 
+      wx:key="value"
+      data-value="{{item.value}}"
+      bindtap="onGroupTap"
+    >
+      {{item.label}}
+    </view>
+  </scroll-view>
+
+  <!-- 加载中 -->
+  <loading visible="{{loading}}" />
+
+  <!-- 动作列表 -->
+  <view class="exercise-list" wx:if="{{!loading}}">
+    <empty-state 
+      wx:if="{{filteredExercises.length === 0}}" 
+      icon="🏋️" 
+      title="未找到动作" 
+    />
+
+    <view 
+      class="picker-item {{item.selected ? 'selected' : ''}}" 
+      wx:for="{{filteredExercises}}" 
+      wx:key="_id"
+      data-id="{{item._id}}"
+      bindtap="onToggleSelect"
+    >
+      <image class="picker-img" src="{{item.image || '/assets/placeholder.png'}}" mode="aspectFill" />
+      <view class="picker-info">
+        <text class="picker-name">{{item.name}}</text>
+        <view class="picker-tags">
+          <text class="picker-tag">{{item.muscleGroup}}</text>
+          <text class="picker-tag" style="color: {{item.difficultyColor}}">{{item.difficultyLabel}}</text>
+        </view>
+      </view>
+      <view class="picker-check {{item.selected ? 'checked' : ''}}">
+        <text wx:if="{{item.selected}}" class="check-icon">✓</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部确认栏 -->
+  <view class="bottom-bar">
+    <view class="bottom-info">
+      <text class="bottom-count">已选 {{selectedExercises.length}} 个动作</text>
+    </view>
+    <view class="btn btn-primary confirm-btn" bindtap="onConfirm">确认选择</view>
+  </view>
+</view>

@@ -1,0 +1,5 @@
+<view class="page">
+  <view class="tip">仅用于迁移旧数据。日常使用不再调用飞书，请先导出备份再导入。</view>
+  <textarea class="input" value="{{text}}" bindinput="onInput" placeholder="粘贴 JSON 数据，例如：{&quot;members&quot;:[],&quot;bodyTests&quot;:[]}" />
+  <button class="btn" loading="{{importing}}" bindtap="submit">开始导入</button>
+</view>

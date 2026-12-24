@@ -1,0 +1,142 @@
+<!-- pages/assessment-edit/assessment-edit.wxml -->
+<view class="page-assessment-edit">
+  <view class="section" wx:if="{{latestUpload && latestUpload.imageUrl}}">
+    <view class="section-title">会员已上传的体测单</view>
+    <view class="form-card upload-ref-card" bindtap="onPreviewLatestUpload">
+      <image class="upload-ref-img" src="{{latestUpload.imageUrl}}" mode="aspectFill" />
+      <view class="upload-ref-desc">
+        <view class="upload-ref-title">点图片查看原图</view>
+        <view class="upload-ref-meta">体测日期：{{latestUpload.testDate || '未填写'}}</view>
+        <view class="upload-ref-tip">照着原图填写下方数值，无需重复上传照片</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">基本信息</view>
+    <view class="form-card">
+      <view class="form-item">
+        <text class="form-label">体测日期</text>
+        <picker mode="date" value="{{form.date}}" bindchange="onInputChange" data-field="date">
+          <view class="picker-value">{{form.date || '请选择日期'}}</view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <text class="form-label">身高（cm）</text>
+        <input class="form-input" type="digit" placeholder="如：153" value="{{form.height}}" data-field="height" bindinput="onInputChange" bindblur="onHeightBlur" />
+      </view>
+      <view class="form-item">
+        <text class="form-label">体重（kg）</text>
+        <input class="form-input" type="digit" placeholder="如：52.6" value="{{form.weight}}" data-field="weight" bindinput="onInputChange" bindblur="onWeightBlur" />
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">身体成分</view>
+    <view class="form-card">
+      <view class="form-item">
+        <text class="form-label">骨骼肌（kg）</text>
+        <input class="form-input" type="digit" placeholder="如：21.0" value="{{form.skeletalMuscle}}" data-field="skeletalMuscle" bindinput="onInputChange" />
+      </view>
+      <view class="form-item">
+        <text class="form-label">体脂肪（kg）</text>
+        <input class="form-input" type="digit" placeholder="如：14.0" value="{{form.bodyFat}}" data-field="bodyFat" bindinput="onInputChange" />
+      </view>
+      <view class="form-item">
+        <text class="form-label">体脂率（%）</text>
+        <input class="form-input" type="digit" placeholder="如：26.7" value="{{form.bodyFatRate}}" data-field="bodyFatRate" bindinput="onInputChange" />
+      </view>
+      <view class="form-item">
+        <text class="form-label">身体水分含量（kg）</text>
+        <input class="form-input" type="digit" placeholder="如：28.3" value="{{form.bodyWater}}" data-field="bodyWater" bindinput="onInputChange" />
+      </view>
+      <view class="form-item">
+        <text class="form-label">去脂体重（kg）</text>
+        <input class="form-input" type="digit" placeholder="如：38.6" value="{{form.fatFreeMass}}" data-field="fatFreeMass" bindinput="onInputChange" />
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">肥胖分析</view>
+    <view class="form-card">
+      <view class="form-item">
+        <text class="form-label">BMI</text>
+        <input class="form-input" type="digit" placeholder="自动计算或手动输入" value="{{form.bmi}}" data-field="bmi" bindinput="onInputChange" />
+      </view>
+      <view class="form-item">
+        <text class="form-label">腰臀比</text>
+        <input class="form-input" type="digit" placeholder="如：0.85" value="{{form.waistHipRatio}}" data-field="waistHipRatio" bindinput="onInputChange" />
+      </view>
+      <view class="form-item">
+        <text class="form-label">基础代谢（kcal）</text>
+        <input class="form-input" type="number" placeholder="如：1203" value="{{form.basalMetabolism}}" data-field="basalMetabolism" bindinput="onInputChange" />
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">肌肉-脂肪控制</view>
+    <view class="form-card">
+      <view class="form-item">
+        <text class="form-label">肌肉控制（kg）</text>
+        <input class="form-input" type="digit" placeholder="如：0.0" value="{{form.muscleControl}}" data-field="muscleControl" bindinput="onInputChange" />
+      </view>
+      <view class="form-item">
+        <text class="form-label">脂肪控制（kg）</text>
+        <input class="form-input" type="digit" placeholder="如：-2.5" value="{{form.fatControl}}" data-field="fatControl" bindinput="onInputChange" />
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">健康评估</view>
+    <view class="form-card">
+      <view class="form-item">
+        <text class="form-label">健康评分</text>
+        <input class="form-input" type="number" placeholder="如：78" value="{{form.healthScore}}" data-field="healthScore" bindinput="onInputChange" />
+      </view>
+      <view class="form-item">
+        <text class="form-label">推荐每日摄入（kcal）</text>
+        <input class="form-input" type="number" placeholder="如：1600" value="{{form.dailyCalories}}" data-field="dailyCalories" bindinput="onInputChange" />
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">补充体测单照片（选填）</view>
+    <view class="form-card image-card">
+      <view class="image-list">
+        <view class="image-item" wx:for="{{form.images}}" wx:key="*this">
+          <image class="preview-img" src="{{item}}" mode="aspectFill" />
+          <view class="delete-btn" catchtap="onDeleteImage" data-index="{{index}}">×</view>
+        </view>
+        <view class="upload-btn" bindtap="onUploadImage" wx:if="{{form.images.length < 3}}">
+          <text class="upload-icon">+</text>
+          <text class="upload-text">上传照片</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">备注</view>
+    <view class="form-card">
+      <textarea class="form-textarea" placeholder="其他需要记录的信息..." value="{{form.note}}" data-field="note" bindinput="onInputChange" maxlength="500" auto-height />
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">给会员的反馈</view>
+    <view class="form-card">
+      <textarea class="form-textarea" placeholder="解读这次体测，并告诉会员下一步怎么做（会员可在身体数据页查看）..." value="{{form.coachFeedback}}" data-field="coachFeedback" maxlength="500" auto-height />
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <view class="btn btn-primary btn-block" bindtap="onSave">
+      {{saving ? '保存中...' : '保存体测记录'}}
+    </view>
+  </view>
+</view>

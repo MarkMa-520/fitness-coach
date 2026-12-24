@@ -1,0 +1,14 @@
+.bind-page { min-height: 100vh; padding: 40rpx 32rpx 80rpx; background: #f5f7fb; }
+.hero { padding: 48rpx 20rpx; text-align: center; }
+.hero-icon { width: 104rpx; height: 104rpx; line-height: 104rpx; margin: 0 auto 28rpx; border-radius: 32rpx; background: #e9e4ff; color: #6547e8; font-size: 58rpx; }
+.hero-title { font-size: 44rpx; font-weight: 700; color: #172033; }
+.hero-desc { margin-top: 18rpx; font-size: 26rpx; line-height: 1.7; color: #7b8497; }
+.card { padding: 36rpx; background: #fff; border-radius: 24rpx; box-shadow: 0 6rpx 24rpx rgba(23,32,51,.05); }
+.label { font-size: 26rpx; color: #667085; }
+.member-name { margin: 18rpx 0; font-size: 40rpx; font-weight: 700; color: #172033; }
+.member-meta { font-size: 26rpx; color: #667085; margin: 12rpx 0; }
+.code-input { margin: 24rpx 0 36rpx; padding: 28rpx; border: 2rpx solid #dcd6fa; border-radius: 16rpx; font-size: 40rpx; letter-spacing: 8rpx; text-align: center; color: #6547e8; }
+.primary { margin-top: 24rpx; background: #6547e8; color: #fff; border-radius: 16rpx; }
+.text-button { margin-top: 20rpx; color: #98a2b3; font-size: 25rpx; background: transparent; }
+.tip { margin-top: 28rpx; font-size: 24rpx; line-height: 1.7; color: #98a2b3; }
+.retry { color: #6547e8; font-weight: 600; }

@@ -1,0 +1,16 @@
+<view class="page">
+  <view class="card">
+    <view class="field"><text class="label">姓名 *</text><input value="{{form.name}}" data-field="name" bindinput="onInput" placeholder="请输入会员姓名" /></view>
+    <view class="field"><text class="label">手机号</text><input value="{{form.phone}}" data-field="phone" bindinput="onInput" type="number" placeholder="请输入手机号" /></view>
+    <view class="field"><text class="label">性别</text><input value="{{form.gender}}" data-field="gender" bindinput="onInput" placeholder="女 / 男" /></view>
+    <view class="field"><text class="label">年龄</text><input value="{{form.age}}" data-field="age" bindinput="onInput" type="number" placeholder="请输入年龄" /></view>
+    <view class="field"><text class="label">训练目标</text><input value="{{form.goal}}" data-field="goal" bindinput="onInput" placeholder="如：减脂、增肌、体态改善" /></view>
+    <view class="field"><text class="label">备注</text><textarea value="{{form.note}}" data-field="note" bindinput="onInput" placeholder="训练注意事项、伤病情况等" /></view>
+  </view>
+  <view class="card bind-card" wx:if="{{form.bindCode}}">
+    <view class="bind-title">会员绑定码</view>
+    <text class="bind-code">{{form.bindCode}}</text>
+    <view class="bind-tip">让会员在「首页 → 绑定教练」中输入此码。一个绑定码对应一名会员，请勿公开分享。</view>
+  </view>
+  <button class="save" loading="{{saving}}" bindtap="save">保存会员</button>
+</view>

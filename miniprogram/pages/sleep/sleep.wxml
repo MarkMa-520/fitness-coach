@@ -1,0 +1,94 @@
+<!-- pages/sleep/sleep.wxml -->
+<view class="sleep-page">
+  <view class="summary-card">
+    <view class="summary-item">
+      <text class="summary-num">{{summary.count || 0}}</text>
+      <text class="summary-label">累计记录（晚）</text>
+    </view>
+    <view class="summary-item">
+      <text class="summary-num">{{avgDurationText}}</text>
+      <text class="summary-label">平均睡眠时长</text>
+    </view>
+    <view class="summary-item">
+      <text class="summary-num">{{summary.avgQuality || 0}}</text>
+      <text class="summary-label">平均质量分</text>
+    </view>
+  </view>
+
+  <view class="form-card">
+    <view class="card-title">记录昨晚睡眠</view>
+
+    <view class="time-row">
+      <view class="time-block">
+        <text class="time-label">入睡时间</text>
+        <picker mode="time" value="{{bedTime}}" bindchange="onBedTimeChange">
+          <view class="time-value">{{bedTime}} ▾</view>
+        </picker>
+      </view>
+      <view class="time-arrow">→</view>
+      <view class="time-block">
+        <text class="time-label">醒来时间</text>
+        <picker mode="time" value="{{wakeTime}}" bindchange="onWakeTimeChange">
+          <view class="time-value">{{wakeTime}} ▾</view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="duration-bar">
+      <text class="duration-label">自动计算睡眠时长</text>
+      <text class="duration-value">{{durationText}}</text>
+    </view>
+
+    <view class="quality-block">
+      <view class="quality-head">
+        <text class="quality-label">睡眠质量自评</text>
+        <text class="quality-current {{qualityClass}}">{{quality}} 分 · {{qualityText}}</text>
+      </view>
+      <view class="score-grid">
+        <view
+          class="score-item {{quality === item ? 'active ' + qualityClass : ''}}"
+          wx:for="{{qualityScores}}"
+          wx:key="*this"
+          data-score="{{item}}"
+          bindtap="onQualityTap"
+        >
+          {{item}}
+        </view>
+      </view>
+      <view class="score-scale">
+        <text>1 很差</text>
+        <text>10 非常好</text>
+      </view>
+    </view>
+
+    <textarea
+      class="note-input"
+      value="{{note}}"
+      maxlength="100"
+      placeholder="补充说明（选填）：如睡前喝了咖啡、夜里醒了几次"
+      bindinput="onNoteInput"
+    />
+
+    <button class="submit-btn" loading="{{saving}}" disabled="{{saving}}" bindtap="submit">保存睡眠记录</button>
+  </view>
+
+  <view class="list-title">最近睡眠</view>
+  <view class="empty" wx:if="{{!loading && records.length === 0}}">还没有记录，从昨晚开始记一笔吧。</view>
+
+  <view class="record" wx:for="{{records}}" wx:key="_id">
+    <view class="record-head">
+      <view class="record-time">
+        <text class="record-duration">{{item.durationText}}</text>
+        <text class="record-range">{{item.bedTime}} 入睡 → {{item.wakeTime}} 醒来</text>
+      </view>
+      <view class="record-right">
+        <text class="quality-badge {{item.qualityClass}}">{{item.quality}} 分</text>
+      </view>
+    </view>
+    <view class="record-foot">
+      <text class="record-date">{{item.date}}</text>
+      <text class="delete-btn" data-id="{{item._id}}" bindtap="onDeleteRecord">删除</text>
+    </view>
+    <view class="record-note" wx:if="{{item.note}}">{{item.note}}</view>
+  </view>
+</view>
