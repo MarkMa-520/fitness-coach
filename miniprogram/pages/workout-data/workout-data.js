@@ -188,7 +188,11 @@ Page({
     }
   },
 
-  onReview(e) { this.setData({ reviewId: e.currentTarget.dataset.id, reviewNote: '' }) },
+  onReview(e) {
+    const id = e.currentTarget.dataset.id
+    const item = (this.data.records || []).find(record => record._id === id) || {}
+    this.setData({ reviewId: id, reviewNote: item.reviewNote || '' })
+  },
   onReviewInput(e) { this.setData({ reviewNote: e.detail.value }) },
   async saveReview() {
     if (!this.data.reviewId) return

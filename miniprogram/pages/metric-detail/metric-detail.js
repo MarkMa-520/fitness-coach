@@ -38,7 +38,7 @@ Page({
       const records = (await api.bodyData()) || []
       markReviewsRead('assessment', records)
       const summary = buildMetricSummary(records, this.data.metricKey)
-      const latestFeedback = (records || []).find(item => item.coachFeedback || item.feedback) || {}
+      const latestFeedback = (records || []).find(item => item.reviewed === true && (item.coachFeedback || item.feedback)) || {}
       const dates = summary.history.map(item => item.date).filter(Boolean)
       this.setData({
         summary,

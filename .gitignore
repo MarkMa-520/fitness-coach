@@ -11,3 +11,9 @@ import-data/out/
 
 # 本地测试输出
 tests/.e2e-last-run.txt
+
+# 同步桥本地凭证与缓存（不提交）
+scripts/.env.local
+scripts/.sync-cache/
+__pycache__/
+*.pyc

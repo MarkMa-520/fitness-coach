@@ -55,7 +55,7 @@ Page({
         filteredRecords: filterDate ? records.filter(item => item.date === filterDate) : records,
         metrics,
         latestDate: latest.date || '',
-        feedback: latest.coachFeedback || latest.feedback || '',
+        feedback: (latest.reviewed === true && (latest.coachFeedback || latest.feedback)) || '',
         hasData: records.length > 0,
         loading: false
       })

@@ -6,7 +6,7 @@
     <view class="content" wx:if="{{item.content}}">{{item.content}}</view>
     <image wx:if="{{images[item._id]}}" class="photo" src="{{images[item._id]}}" data-id="{{item._id}}" bindtap="onPreview" mode="aspectFill" />
     <view class="review" wx:if="{{item.reviewNote}}">我的点评：{{item.reviewNote}}</view>
-    <view class="review-btn" data-id="{{item._id}}" bindtap="onReview">写点评</view>
+    <view class="review-btn" data-id="{{item._id}}" bindtap="onReview">{{item.reviewNote ? '修改点评' : '写点评'}}</view>
   </view>
 
   <view class="mask" wx:if="{{reviewId}}" bindtap="close">

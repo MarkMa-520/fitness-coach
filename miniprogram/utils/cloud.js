@@ -19,6 +19,16 @@ function unwrap(result) {
   return result && result.data
 }
 
+// AI/镜像同步可能写入 reviewNote 或 coachFeedback 草稿（reviewed=false）；
+// 会员端只认已确认发布的点评，避免草稿提前暴露。
+function isPublishedNote(item, field) {
+  return !!(item && item.reviewed === true && String(item[field] || '').trim())
+}
+
+function isPublishedUploadReview(item) {
+  return !!(item && item.status === 'reviewed' && String(item.reviewNote || '').trim())
+}
+
 function withTimeout(promise, timeout, message) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(message)), timeout)
@@ -609,9 +619,10 @@ async function assessments(params = {}) {
   if (action === 'create' || action === 'update') {
     const id = params.assessmentId || params._id
     const payload = { ...params }
-    // 教练写了体测反馈时记录时间，用于会员端未读提示
-    if (payload.coachFeedback && String(payload.coachFeedback).trim() && !payload.reviewedAt) {
-      payload.reviewedAt = new Date().toISOString()
+    // 教练写了体测反馈时记录时间与发布标记，用于会员端未读提示
+    if (payload.coachFeedback && String(payload.coachFeedback).trim()) {
+      payload.reviewed = true
+      if (!payload.reviewedAt) payload.reviewedAt = new Date().toISOString()
     }
     if (action === 'update' && id) return updateRecord('assessment', id, payload)
     return insertRecord('assessment', payload, payload.memberId)
@@ -809,9 +820,10 @@ async function dashboard() {
     listRecords('diet', { memberId, limit: 100 }), listRecords('assessment', { memberId, limit: 100 }),
     listRecords('assessment_upload', { memberId, limit: 100 }), listRecords('sleep', { memberId, limit: 100 })
   ])
-  const feedback = logs.filter(item => item.reviewNote)
-    .concat(diets.filter(item => item.reviewNote), tests.filter(item => item.coachFeedback),
-      uploads.filter(item => item.reviewNote).map(item => ({
+  const feedback = logs.filter(item => isPublishedNote(item, 'reviewNote'))
+    .concat(diets.filter(item => isPublishedNote(item, 'reviewNote')),
+      tests.filter(item => isPublishedNote(item, 'coachFeedback')),
+      uploads.filter(item => isPublishedUploadReview(item)).map(item => ({
         ...item, coachFeedback: item.reviewNote, source: 'assessment_upload'
       })))
     .sort((a, b) => String(b.reviewedAt || b.date || b.testDate || '').localeCompare(String(a.reviewedAt || a.date || a.testDate || '')))[0] || null
@@ -887,7 +899,7 @@ async function notify() {
   const reviews = []
   const pushReviews = (source, items, field) => {
     for (const item of items || []) {
-      if (!String(item[field] || '').trim()) continue
+      if (!isPublishedNote(item, field)) continue
       const ts = String(item.reviewedAt || item.updatedAt || item.date || item.testDate || item.createdAt || '')
       if (item._id && ts) reviews.push({ source, id: item._id, ts })
     }
@@ -895,7 +907,11 @@ async function notify() {
   pushReviews('log', logs, 'reviewNote')
   pushReviews('diet', diets, 'reviewNote')
   pushReviews('assessment', tests, 'coachFeedback')
-  pushReviews('upload', uploads, 'reviewNote')
+  for (const item of uploads || []) {
+    if (!isPublishedUploadReview(item)) continue
+    const ts = String(item.reviewedAt || item.updatedAt || item.testDate || item.createdAt || '')
+    if (item._id && ts) reviews.push({ source: 'upload', id: item._id, ts })
+  }
   return { role: 'member', bound: true, feedbackReplies, reviews }
 }
 

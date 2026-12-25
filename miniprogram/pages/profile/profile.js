@@ -210,8 +210,8 @@ Page({
         dateText: formatLogDate(log.date || log.completedAt),
         durationText: log.duration ? formatDuration(log.duration) : '已完成',
         ratingText: ratingText(log.rating),
-        reviewed: !!log.reviewNote,
-        statusText: log.reviewNote ? '教练已点评' : '待教练点评'
+        reviewed: log.reviewed === true && !!log.reviewNote,
+        statusText: log.reviewed === true && log.reviewNote ? '教练已点评' : '待教练点评'
       }))
       this.setData({ recentLogs: logs })
     } catch (err) {

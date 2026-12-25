@@ -24,7 +24,9 @@ Page({
     this.setData({ records: list, images })
   },
   onReview(e) {
-    this.setData({ reviewId: e.currentTarget.dataset.id, reviewNote: '' })
+    const id = e.currentTarget.dataset.id
+    const item = (this.data.records || []).find(record => record._id === id) || {}
+    this.setData({ reviewId: id, reviewNote: item.reviewNote || '' })
   },
   onInput(e) { this.setData({ reviewNote: e.detail.value }) },
   close() { this.setData({ reviewId: '', reviewNote: '' }) },

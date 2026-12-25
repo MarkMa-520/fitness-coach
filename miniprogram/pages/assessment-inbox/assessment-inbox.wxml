@@ -26,7 +26,7 @@
       <view class="meta">体测日期：{{item.testDate}}</view>
       <view class="meta" wx:if="{{!isCoach}}">提交人：{{item.uploaderName}}</view>
       <view class="meta" wx:if="{{item.note}}">备注：{{item.note}}</view>
-      <view class="meta" wx:if="{{item.reviewNote}}">教练回复：{{item.reviewNote}}</view>
+      <view class="meta" wx:if="{{item.status === 'reviewed' && item.reviewNote}}">教练回复：{{item.reviewNote}}</view>
       <view class="actions">
         <view class="btn" data-id="{{item._id}}" bindtap="onPreview">查看原图</view>
         <view class="btn primary" wx:if="{{isCoach}}" data-id="{{item._id}}" bindtap="onReview">处理</view>

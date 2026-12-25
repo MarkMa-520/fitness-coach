@@ -69,7 +69,11 @@ function markReviewsRead(source, items) {
   let changed = false
   for (const item of items || []) {
     if (!item || !item._id) continue
-    const text = item.reviewNote || item.coachFeedback
+    const approved = source === 'upload'
+      ? item.status === 'reviewed'
+      : item.reviewed === true
+    if (!approved) continue
+    const text = source === 'assessment' ? item.coachFeedback : item.reviewNote
     if (!String(text || '').trim()) continue
     const key = `${source}:${item._id}`
     const ts = reviewTs(item)

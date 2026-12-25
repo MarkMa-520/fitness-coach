@@ -1077,6 +1077,76 @@ async function main() {
     assert.ok(appJson.pages.includes('pages/profile-edit/profile-edit'))
   })
 
+  console.log('\n=== N. AI 草稿门禁与教练预填 ===')
+  await run('N1 AI 点评草稿（reviewed=false）不会在会员首页与红点暴露', async () => {
+    const draftId = 'ai-draft-diet-' + Date.now()
+    harness.db.records.push({
+      id: draftId, kind: 'diet', owner_id: COACH, member_id: S.memberId,
+      created_at: new Date().toISOString(),
+      data: {
+        memberId: S.memberId, date: '2026-12-24', meal: '晚餐', content: 'AI 待确认草稿',
+        reviewNote: 'AI 建议：明天减少主食', reviewed: false,
+        reviewedAt: new Date().toISOString()
+      }
+    })
+    harness.setIdentity(MEMBER)
+    const dash = await api.dashboard()
+    assert.notStrictEqual(dash.feedback && dash.feedback._id, draftId, 'AI 草稿提前出现在会员首页')
+    const notify = await api.notify()
+    assert.strictEqual(notify.reviews.some(item => item.id === draftId), false, 'AI 草稿触发会员红点')
+    harness.setIdentity(COACH)
+    const coachList = await api.dietCheckins({ action: 'listCoach', limit: 100 })
+    assert.ok(coachList.some(item => item._id === draftId && item.reviewNote), '教练端应可查看 AI 草稿')
+    S.aiDraftId = draftId
+  })
+  await run('N2 教练确认点评后会员端才可见并产生提醒', async () => {
+    harness.setIdentity(COACH)
+    await api.dietCheckins({ action: 'review', id: S.aiDraftId, reviewNote: 'AI 建议：明天减少主食' })
+    harness.setIdentity(MEMBER)
+    const dash = await api.dashboard()
+    assert.strictEqual(dash.feedback && dash.feedback._id, S.aiDraftId)
+    const notify = await api.notify()
+    assert.strictEqual(notify.reviews.some(item => item.id === S.aiDraftId && item.source === 'diet'), true)
+  })
+  await run('N3 体测单 reviewNote 仅在 status=reviewed 时展示', async () => {
+    const draftId = 'ai-draft-upload-' + Date.now()
+    harness.db.records.push({
+      id: draftId, kind: 'assessment_upload', owner_id: COACH, member_id: S.memberId,
+      created_at: new Date().toISOString(),
+      data: {
+        memberId: S.memberId, testDate: '2026-12-24', status: 'pending',
+        reviewNote: 'AI 草稿点评', reviewedAt: new Date().toISOString()
+      }
+    })
+    harness.setIdentity(MEMBER)
+    const dash = await api.dashboard()
+    assert.notStrictEqual(dash.feedback && dash.feedback._id, draftId, '待查看体测单的草稿点评外泄')
+    const notify = await api.notify()
+    assert.strictEqual(notify.reviews.some(item => item.id === draftId), false)
+    harness.setIdentity(COACH)
+    await api.assessmentUploads({ action: 'review', id: draftId, status: 'reviewed', reviewNote: 'AI 草稿点评' })
+    harness.setIdentity(MEMBER)
+    const dash2 = await api.dashboard()
+    assert.strictEqual(dash2.feedback && dash2.feedback._id, draftId)
+  })
+  await run('N4 会员端点评与体测反馈门禁、教练收件箱预填', async () => {
+    const read = f => fs.readFileSync(path.join(ROOT, 'miniprogram', f), 'utf8')
+    assert.match(read('pages/diet-checkin/diet-checkin.wxml'), /item\.reviewed && item\.reviewNote/)
+    assert.match(read('pages/workout-data/workout-data.wxml'), /item\.reviewed && item\.reviewNote/)
+    assert.match(read('pages/assessment-inbox/assessment-inbox.wxml'), /item\.status === 'reviewed' && item\.reviewNote/)
+    assert.match(read('pages/body-data/body-data.js'), /latest\.reviewed === true/)
+    assert.match(read('pages/metric-detail/metric-detail.js'), /item\.reviewed === true/)
+    assert.match(read('pages/profile/profile.js'), /log\.reviewed === true && !!log\.reviewNote/)
+    const dietInboxJs = read('pages/diet-inbox/diet-inbox.js')
+    const uploadInboxJs = read('pages/assessment-inbox/assessment-inbox.js')
+    const workoutJs = read('pages/workout-data/workout-data.js')
+    assert.match(dietInboxJs, /reviewNote: item\.reviewNote \|\| ''/)
+    assert.match(uploadInboxJs, /reviewNote: item\.reviewNote \|\| ''/)
+    assert.match(workoutJs, /reviewNote: item\.reviewNote \|\| ''/)
+    assert.doesNotMatch(dietInboxJs, /reviewId: e\.currentTarget\.dataset\.id, reviewNote: ''/)
+    assert.doesNotMatch(uploadInboxJs, /reviewId: id, reviewNote: ''/)
+  })
+
   const failed = results.filter(r => !r.ok)
   console.log('\n========================================')
   console.log(`总计 ${results.length} 项，通过 ${results.length - failed.length} 项，失败 ${failed.length} 项`)

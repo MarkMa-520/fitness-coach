@@ -55,7 +55,7 @@
     </view>
     <view class="content" wx:if="{{item.content}}">{{item.content}}</view>
     <image wx:if="{{recordImages[item._id]}}" class="record-photo" src="{{recordImages[item._id]}}" mode="aspectFill" data-id="{{item._id}}" bindtap="onPreview" />
-    <view class="review" wx:if="{{item.reviewNote}}">教练已点评：{{item.reviewNote}}</view>
+    <view class="review" wx:if="{{item.reviewed && item.reviewNote}}">教练已点评：{{item.reviewNote}}</view>
     <view class="pending" wx:else>已发送，等待教练查看</view>
   </view>
 </view>

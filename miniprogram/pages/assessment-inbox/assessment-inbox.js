@@ -115,7 +115,8 @@ Page({
 
   onReview(e) {
     const { id } = e.currentTarget.dataset
-    this.setData({ reviewId: id, reviewNote: '' })
+    const item = (this.data.records || []).find(record => record._id === id) || {}
+    this.setData({ reviewId: id, reviewNote: item.reviewNote || '' })
   },
 
   onEnterAssessment(e) {

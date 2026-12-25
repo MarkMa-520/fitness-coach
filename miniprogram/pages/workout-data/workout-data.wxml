@@ -76,7 +76,7 @@
         <text class="record-duration">{{item.durationText}}</text>
         <view class="self-rating" wx:if="{{item.rating}}">本次自评：{{item.rating}} / 10 分</view>
         <view class="member-feedback" wx:if="{{item.feedback}}">训练感受：{{item.feedback}}</view>
-        <view class="member-review" wx:if="{{item.reviewNote}}">教练点评：{{item.reviewNote}}</view>
+        <view class="member-review" wx:if="{{item.reviewed && item.reviewNote}}">教练点评：{{item.reviewNote}}</view>
         <view class="waiting-review" wx:elif="{{item.planId && item.duration}}">已推送给教练，等待训练后评价</view>
       </view>
     </view>
