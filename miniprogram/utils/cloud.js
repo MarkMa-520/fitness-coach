@@ -68,6 +68,9 @@ function rowToObject(row) {
   return {
     _id: String(row.id),
     ...data,
+    // 兼容未写入 data 的记录（如反馈）：行上的创建/更新时间兜底，方便排序和判断未读
+    createdAt: data.createdAt || row.created_at || '',
+    updatedAt: data.updatedAt || row.updated_at || '',
     memberId: row.member_id || data.memberId || '',
     ownerId: row.owner_id || ''
   }
@@ -75,6 +78,36 @@ function rowToObject(row) {
 
 function today() {
   return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10)
+}
+
+// 记录的实际发生日期（训练/饮食/睡眠/体测用 date，体测单用 testDate，缺失时退回创建时间的日期部分）
+function recordDay(item) {
+  if (!item) return ''
+  const raw = String(item.date || item.testDate || '').trim()
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw
+  const stamp = String(item.createdAt || item.updatedAt || '')
+  return /^\d{4}-\d{2}-\d{2}/.test(stamp) ? stamp.slice(0, 10) : ''
+}
+
+// 时间轴排序：按发生日期倒序；同一天按写入时间倒序。补记的旧日期会回到它应在的位置。
+function sortByDayDesc(list) {
+  return [...(list || [])].sort((a, b) => {
+    const dayDiff = recordDay(b).localeCompare(recordDay(a))
+    if (dayDiff !== 0) return dayDiff
+    return String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || ''))
+  })
+}
+
+// 计划分两类：阶段方案 phase（整个阶段的大方案、实现预期、注意事项）与日常计划 daily（每天的动作训练）
+function planTypeOf(plan) {
+  if (!plan) return 'daily'
+  if (plan.planType === 'phase' || plan.planType === 'daily') return plan.planType
+  return plan.sourceTable === '训练阶段方案' ? 'phase' : 'daily'
+}
+
+function isDuplicateKeyError(err) {
+  const msg = String((err && (err.message || err.details || err.code)) || '')
+  return /duplicate key|23505|unique/i.test(msg)
 }
 
 function generateBindCode() {
@@ -106,9 +139,37 @@ async function getProfile(session) {
   return unwrap(result)
 }
 
+function profileStatus(profile) {
+  const data = (profile && profile.data) || {}
+  return data.status || 'active'
+}
+
+function profileIsAdmin(profile) {
+  const data = (profile && profile.data) || {}
+  return data.isAdmin === true || data.isAdmin === 'true'
+}
+
+function loginResult(openid, profile) {
+  const data = (profile && profile.data) || {}
+  const status = profileStatus(profile)
+  const isAdmin = profileIsAdmin(profile)
+  return {
+    success: true,
+    openid,
+    role: profile.role,
+    status,
+    isAdmin,
+    userInfo: { ...data, _id: openid, openid, role: profile.role, status, isAdmin },
+    isNew: false
+  }
+}
+
 async function requireCoach(session) {
   const profile = await getProfile(session)
   if (!profile || profile.role !== 'coach') throw new Error('仅教练可以执行此操作')
+  const status = profileStatus(profile)
+  if (status === 'pending') throw new Error('教练账号正在等待管理员审核')
+  if (status === 'disabled') throw new Error('教练账号已停用，请联系管理员')
   return profile
 }
 
@@ -193,22 +254,104 @@ async function login(params = {}) {
   const openid = session.user.id
   if (params.action === 'register') {
     const current = await getProfile(session)
+    // 教练账号必须通过邀请码或管理员审核开通，不能自助注册
+    if (params.role === 'coach') throw new Error('教练账号请通过「申请成为教练」入口开通')
+    if (current && current.role !== 'member') throw new Error('当前微信已注册为其他身份，请使用对应账号登录')
+    const currentData = (current && current.data) || {}
     const data = {
-      role: params.role || 'member',
-      nickName: params.nickName || '微信用户',
-      avatar: params.avatar || '',
-      coachId: params.coachId || ''
+      ...currentData,
+      role: 'member',
+      nickName: params.nickName || currentData.nickName || '微信用户',
+      avatar: params.avatar || currentData.avatar || '',
+      coachId: params.coachId || currentData.coachId || ''
     }
-    const payload = { role: data.role, data }
+    const payload = { role: 'member', data }
     const result = current
       ? await cloud.database.from('profiles').update({ ...payload, updated_at: new Date().toISOString() }).eq('owner_id', openid).select().single()
       : await cloud.database.from('profiles').insert(payload).select().single()
-    const profile = unwrap(result)
-    return { success: true, openid, role: profile.role, userInfo: { _id: openid, openid, ...profile.data }, isNew: false }
+    return loginResult(openid, unwrap(result))
   }
   const profile = await getProfile(session)
   if (!profile) return { success: true, openid, role: null, userInfo: { _id: openid, openid, nickName: '微信用户', avatar: '' }, isNew: true }
-  return { success: true, openid, role: profile.role, userInfo: { _id: openid, openid, ...profile.data }, isNew: false }
+  return loginResult(openid, profile)
+}
+
+async function applyCoach(params = {}) {
+  await ensureSession()
+  const code = String(params.inviteCode || '').trim().toUpperCase()
+  const nickName = String(params.nickName || '').trim().slice(0, 20)
+  const result = unwrap(await withTimeout(
+    cloud.database.rpc('apply_coach', { p_code: code || null, p_nick: nickName || null }),
+    20000, '提交申请超时，请检查网络后重试'
+  ))
+  return result || { success: true }
+}
+
+async function coachAdmin(params = {}) {
+  const session = await ensureSession()
+  const profile = await getProfile(session)
+  if (!profileIsAdmin(profile)) throw new Error('仅管理员可操作')
+  const action = params.action || 'list'
+  if (action === 'list') {
+    const [profilesRes, membersRes, invitesRes] = await Promise.all([
+      cloud.database.from('profiles').select('*').eq('role', 'coach').limit(300),
+      cloud.database.from('members').select('*').limit(1000),
+      cloud.database.from('coach_invites').select('*').order('created_at', { ascending: false }).limit(100)
+    ])
+    const memberCounts = {}
+    for (const m of (unwrap(membersRes) || [])) memberCounts[m.owner_id] = (memberCounts[m.owner_id] || 0) + 1
+    const coaches = (unwrap(profilesRes) || []).map(row => {
+      const data = row.data || {}
+      return {
+        openid: row.owner_id,
+        nickName: data.nickName || '微信用户',
+        avatar: data.avatar || data.avatarUrl || '',
+        status: data.status || 'active',
+        isAdmin: data.isAdmin === true || data.isAdmin === 'true',
+        joinedAt: data.joinedAt || row.updated_at || '',
+        memberCount: memberCounts[row.owner_id] || 0,
+        isSelf: row.owner_id === session.user.id
+      }
+    })
+    coaches.sort((a, b) => String(b.joinedAt).localeCompare(String(a.joinedAt)))
+    const invites = (unwrap(invitesRes) || []).map(row => ({
+      code: row.code,
+      createdAt: row.created_at || '',
+      usedBy: row.used_by || '',
+      usedAt: row.used_at || '',
+      used: !!row.used_by
+    }))
+    return {
+      success: true,
+      coaches,
+      invites,
+      pendingCount: coaches.filter(c => c.status === 'pending').length,
+      activeCount: coaches.filter(c => c.status === 'active').length,
+      disabledCount: coaches.filter(c => c.status === 'disabled').length
+    }
+  }
+  if (action === 'createInvite') {
+    const result = unwrap(await withTimeout(
+      cloud.database.rpc('admin_create_invite', {}),
+      20000, '生成邀请码超时，请检查网络后重试'
+    ))
+    return result || { success: true }
+  }
+  if (action === 'deleteInvite') {
+    const result = unwrap(await withTimeout(
+      cloud.database.rpc('admin_delete_invite', { p_code: params.code || '' }),
+      20000, '撤销邀请码超时，请检查网络后重试'
+    ))
+    return result || { success: true }
+  }
+  if (action === 'setStatus') {
+    const result = unwrap(await withTimeout(
+      cloud.database.rpc('admin_set_coach_status', { p_target: params.openid || '', p_status: params.status || '' }),
+      20000, '更新教练状态超时，请检查网络后重试'
+    ))
+    return result || { success: true }
+  }
+  throw new Error('不支持的教练管理操作')
 }
 
 // 计划是否已被会员完成打卡：按计划天数统计有效打卡日期数；教练重新编辑计划（updatedAt 更新）后重新计算。
@@ -235,19 +378,28 @@ function planCompletion(plan, logs = []) {
 async function getPlan(params = {}) {
   const action = params.action || 'list'
   if (action === 'detail') {
-    const rows = await listRecords('plan', { limit: 100 })
+    // 计划+阶段方案记录较多，直接取足量再按 id 查找，避免老记录被 limit 截掉
+    const rows = await listRecords('plan', { limit: 500 })
     return rows.find(item => item._id === params.planId) || null
   }
   const session = await ensureSession()
+  const profile = await getProfile(session)
+  const isCoach = !!(profile && profile.role === 'coach' && profileStatus(profile) === 'active')
+  const planType = params.planType === 'phase' ? 'phase' : 'daily'
   const memberId = params.memberId || await getBodyMemberId(session)
   let plans
   if (memberId) {
-    plans = await listRecords('plan', { memberId, limit: 100 })
+    plans = await listRecords('plan', { memberId, limit: 500 })
   } else {
-    // 教练端未指定会员时汇总自己名下所有会员的计划
-    const profile = await getProfile(session)
-    if (!profile || profile.role !== 'coach') return []
+    if (!isCoach) return []
     plans = await listRecords('plan', { limit: 500 })
+  }
+  plans = plans.filter(item => planTypeOf(item) === planType)
+  // 草稿只对教练可见
+  if (!isCoach) plans = plans.filter(item => item.status !== 'draft')
+  if (planType === 'phase') {
+    if (params.status) plans = plans.filter(item => item.status === params.status)
+    return plans.slice(0, params.limit || 200)
   }
   if (action === 'today' || action === 'current') {
     if (!memberId) return null
@@ -273,7 +425,7 @@ async function getPlan(params = {}) {
 async function createPlan(params) {
   const session = await ensureSession()
   const profile = await getProfile(session)
-  const isCoach = profile && profile.role === 'coach'
+  const isCoach = !!(profile && profile.role === 'coach' && profileStatus(profile) === 'active')
   const action = params.action || 'create'
   if (action === 'delete') return deleteRecord('plan', params.planId)
   if (action === 'publish') {
@@ -283,17 +435,22 @@ async function createPlan(params) {
     if (!target) throw new Error('计划不存在或无权发布')
     const memberId = target.member_id || (target.data && target.data.memberId)
     if (!memberId) throw new Error('该计划未指定会员，无法发布')
-    // 发布后才归档该会员原有的进行中计划，保证会员端「进行中」唯一
-    const existing = await listRecords('plan', { memberId })
-    for (const item of existing.filter(x => x.status === 'active' && String(x._id) !== String(params.planId))) {
+    // 同类型互斥：发布阶段方案只归档旧的阶段方案，发布日常计划只归档旧的日常计划
+    const targetType = planTypeOf(target.data)
+    const existing = await listRecords('plan', { memberId, limit: 500 })
+    for (const item of existing.filter(x => x.status === 'active' && planTypeOf(x) === targetType && String(x._id) !== String(params.planId))) {
       await updateRecord('plan', item._id, { status: 'archived' })
     }
     return updateRecord('plan', params.planId, { status: 'active', publishedAt: new Date().toISOString() })
   }
+  if (action === 'archive') {
+    await requireCoach(session)
+    return updateRecord('plan', params.planId, { status: 'archived', archivedAt: new Date().toISOString() })
+  }
   if (action === 'update') {
     const exercises = params.exercises || (params.days && params.days[0] ? params.days[0].exercises : undefined)
     const days = params.days || (exercises ? [{ day: 1, title: '第1天', exercises, completed: false }] : undefined)
-    return updateRecord('plan', params.planId, {
+    const patch = {
       title: params.name || params.title,
       name: params.name || params.title,
       exercises,
@@ -304,13 +461,43 @@ async function createPlan(params) {
       assessmentId: params.assessmentId,
       days,
       updatedAt: new Date().toISOString()
-    })
+    }
+    // 阶段方案专属字段（仅当调用方传入时才写入，避免覆盖已有内容）
+    if (params.planType === 'phase' || params.planType === 'daily') patch.planType = params.planType
+    if (params.startDate !== undefined) patch.startDate = params.startDate || ''
+    if (params.endDate !== undefined) patch.endDate = params.endDate || ''
+    if (params.expectation !== undefined) patch.expectation = params.expectation || ''
+    if (params.precautions !== undefined) patch.precautions = params.precautions || ''
+    return updateRecord('plan', params.planId, patch)
   }
+  const planType = params.planType === 'phase' ? 'phase' : 'daily'
   const memberId = params.memberId || await getBodyMemberId(session)
-  if (!memberId) throw new Error('请先绑定教练后再创建计划')
+  if (!memberId) throw new Error(planType === 'phase' ? '请先选择阶段方案所属会员' : '请先绑定教练后再创建计划')
   if (isCoach && params.memberId) {
     const member = unwrap(await cloud.database.from('members').select('*').eq('id', params.memberId).maybeSingle())
     if (!member) throw new Error('会员不存在')
+  }
+  if (planType === 'phase') {
+    const title = params.title || params.name || '阶段方案'
+    const status = ['draft', 'active', 'archived'].includes(params.status) ? params.status : 'draft'
+    // 直接以进行中保存时，先将该会员原进行中的阶段方案归档
+    if (status === 'active') {
+      const existing = await listRecords('plan', { memberId, limit: 500 })
+      for (const item of existing.filter(x => planTypeOf(x) === 'phase' && x.status === 'active')) {
+        await updateRecord('plan', item._id, { status: 'archived' })
+      }
+    }
+    return insertRecord('plan', {
+      memberId, coachId: isCoach ? session.user.id : '',
+      planType: 'phase', title, name: title,
+      goal: params.goal || '', difficulty: params.difficulty || 2,
+      duration: 0, description: params.description || '',
+      expectation: params.expectation || '', precautions: params.precautions || '',
+      startDate: params.startDate || '', endDate: params.endDate || '',
+      exercises: [], days: [], status,
+      assessmentId: params.assessmentId || '',
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+    }, memberId)
   }
   const days = (params.days && params.days.length ? params.days : [{ day: 1, title: '第1天', exercises: params.exercises || [] }])
     .map(day => ({ ...day, completed: false, exercises: (day.exercises || []).map((ex, index) => ({
@@ -324,7 +511,7 @@ async function createPlan(params) {
   const exercises = days[0] ? days[0].exercises : []
   const title = params.title || params.name || '训练计划'
   return insertRecord('plan', {
-    memberId, coachId: isCoach ? session.user.id : '', title, name: title,
+    memberId, coachId: isCoach ? session.user.id : '', planType: 'daily', title, name: title,
     goal: params.goal || 'strength', difficulty: params.difficulty || 2,
     duration: params.duration || 45, description: params.description || '', exercises, days,
     status: params.status || 'draft', assessmentId: params.assessmentId || '',
@@ -336,8 +523,8 @@ async function saveLog(params = {}) {
   const action = params.action || 'saveWorkout'
   const session = await ensureSession()
   const memberId = await getBodyMemberId(session)
-  if (action === 'list') return memberId ? (await listRecords('log', { memberId, limit: params.limit || 10 })) : []
-  if (action === 'listCoach') { await requireCoach(session); return listRecords('log', { limit: params.limit || 100 }) }
+  if (action === 'list') return memberId ? sortByDayDesc(await listRecords('log', { memberId, limit: params.limit || 365 })) : []
+  if (action === 'listCoach') { await requireCoach(session); return sortByDayDesc(await listRecords('log', { limit: params.limit || 300 })) }
   if (action === 'review') {
     await requireCoach(session)
     return updateRecord('log', params.id, { reviewNote: params.reviewNote || '', reviewed: true, reviewedAt: new Date().toISOString() })
@@ -382,11 +569,16 @@ async function saveLog(params = {}) {
   if (!memberId) throw new Error('请先绑定教练后再记录训练')
   const duration = Math.round(Number(params.duration) || 0)
   if (duration < 1 || duration > 600) throw new Error('训练时长需在1到600分钟之间')
+  // 支持补记之前的训练：默认今天，可传 YYYY-MM-DD，但不能晚于今天
+  const rawDate = String(params.date || '').trim()
+  const logDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : today()
+  if (logDate > today()) throw new Error('训练日期不能晚于今天')
+  if (logDate < '2020-01-01') throw new Error('训练日期不正确')
   const member = unwrap(await cloud.database.from('members').select('*').eq('id', memberId).maybeSingle())
   const log = await insertRecord('log', {
     memberId, memberName: (member && member.data && member.data.name) || '',
     planId: params.planId || '', workoutName: params.workoutName || '自主训练',
-    date: today(), duration, completedExercises: params.completedExercises || [], feedback: params.feedback || '',
+    date: logDate, duration, completedExercises: params.completedExercises || [], feedback: params.feedback || '',
     rating: params.rating || 0, createdAt: new Date().toISOString()
   }, memberId)
   return { success: true, logId: log._id }
@@ -403,7 +595,7 @@ async function bodyData() {
   const session = await ensureSession()
   const memberId = await getBodyMemberId(session)
   if (!memberId) return []
-  return listRecords('assessment', { memberId, limit: 100 })
+  return sortByDayDesc(await listRecords('assessment', { memberId, limit: 365 }))
 }
 
 async function assessments(params = {}) {
@@ -411,28 +603,33 @@ async function assessments(params = {}) {
   if (action === 'delete') return deleteRecord('assessment', params.assessmentId)
   if (action === 'detail') return (await listRecords('assessment', { limit: 500 })).find(item => item._id === params.assessmentId) || null
   if (action === 'latest') {
-    const list = await listRecords('assessment', { memberId: params.memberId, limit: 50 })
+    const list = sortByDayDesc(await listRecords('assessment', { memberId: params.memberId, limit: 50 }))
     return list[0] || null
   }
   if (action === 'create' || action === 'update') {
     const id = params.assessmentId || params._id
-    if (action === 'update' && id) return updateRecord('assessment', id, params)
-    return insertRecord('assessment', params, params.memberId)
+    const payload = { ...params }
+    // 教练写了体测反馈时记录时间，用于会员端未读提示
+    if (payload.coachFeedback && String(payload.coachFeedback).trim() && !payload.reviewedAt) {
+      payload.reviewedAt = new Date().toISOString()
+    }
+    if (action === 'update' && id) return updateRecord('assessment', id, payload)
+    return insertRecord('assessment', payload, payload.memberId)
   }
-  return listRecords('assessment', { memberId: params.memberId, limit: params.limit || 100 })
+  return sortByDayDesc(await listRecords('assessment', { memberId: params.memberId, limit: params.limit || 365 }))
 }
 
 async function assessmentUploads(params = {}) {
   const action = params.action || 'listMine'
   const session = await ensureSession()
-  if (action === 'listCoach') { await requireCoach(session); return listRecords('assessment_upload', { limit: params.pageSize || 50 }) }
+  if (action === 'listCoach') { await requireCoach(session); return sortByDayDesc(await listRecords('assessment_upload', { limit: params.pageSize || 200 })) }
   if (action === 'listMine') {
     const memberId = await getBodyMemberId(session)
-    return memberId ? listRecords('assessment_upload', { memberId }) : []
+    return memberId ? sortByDayDesc(await listRecords('assessment_upload', { memberId, limit: 365 })) : []
   }
   if (action === 'listByMember') {
     if (!params.memberId) return []
-    return listRecords('assessment_upload', { memberId: params.memberId, limit: 10 })
+    return sortByDayDesc(await listRecords('assessment_upload', { memberId: params.memberId, limit: 365 }))
   }
   if (action === 'delete') {
     if (!params.id) throw new Error('缺少体测单编号')
@@ -467,7 +664,7 @@ async function dietCheckins(params = {}) {
   const memberId = await getBodyMemberId(session)
   if (action === 'summary') {
     if (!memberId) return { total: 0, today: 0, todayCount: 0, days: 0, week: 0, latest: null }
-    const list = await listRecords('diet', { memberId, limit: 100 })
+    const list = sortByDayDesc(await listRecords('diet', { memberId, limit: 365 }))
     const weekStart = new Date(Date.now() - 6 * 86400000 + 8 * 3600 * 1000).toISOString().slice(0, 10)
     const todayCount = list.filter(item => item.date === today()).length
     return {
@@ -477,8 +674,8 @@ async function dietCheckins(params = {}) {
       latest: list[0] || null
     }
   }
-  if (action === 'listCoach') { await requireCoach(session); return listRecords('diet', { limit: params.limit || 50 }) }
-  if (action === 'listMine') return memberId ? listRecords('diet', { memberId, limit: params.limit || 30 }) : []
+  if (action === 'listCoach') { await requireCoach(session); return sortByDayDesc(await listRecords('diet', { limit: params.limit || 300 })) }
+  if (action === 'listMine') return memberId ? sortByDayDesc(await listRecords('diet', { memberId, limit: params.limit || 365 })) : []
   if (action === 'delete') {
     if (!params.id) throw new Error('缺少打卡记录编号')
     return deleteRecord('diet', params.id)
@@ -508,7 +705,7 @@ async function sleepLogs(params = {}) {
     await requireCoach(session)
     const targetId = params.memberId
     if (!targetId) throw new Error('缺少会员编号')
-    const list = await listRecords('sleep', { memberId: targetId, limit: params.limit || 50 })
+    const list = sortByDayDesc(await listRecords('sleep', { memberId: targetId, limit: params.limit || 365 }))
     if (!list.length) return { count: 0, latest: null, avgDuration: 0, avgQuality: 0, records: [] }
     return {
       count: list.length,
@@ -518,9 +715,9 @@ async function sleepLogs(params = {}) {
       records: list
     }
   }
-  if (action === 'list') return memberId ? listRecords('sleep', { memberId, limit: params.limit || 50 }) : []
+  if (action === 'list') return memberId ? sortByDayDesc(await listRecords('sleep', { memberId, limit: params.limit || 365 })) : []
   if (action === 'summary') {
-    const list = memberId ? await listRecords('sleep', { memberId, limit: params.limit || 50 }) : []
+    const list = memberId ? sortByDayDesc(await listRecords('sleep', { memberId, limit: params.limit || 365 })) : []
     if (!list.length) return { count: 0, latest: null, avgDuration: 0, avgQuality: 0 }
     return {
       count: list.length,
@@ -543,15 +740,27 @@ async function sleepLogs(params = {}) {
     if (!Number.isInteger(quality) || quality < 1 || quality > 10) {
       throw new Error('请给睡眠质量打 1~10 分')
     }
-    return insertRecord('sleep', {
-      date: params.date || today(),
+    // 支持补记/回看之前某一晚：默认今天，可传 YYYY-MM-DD，不能晚于今天；同一晚再次保存视为修改
+    const rawDate = String(params.date || '').trim()
+    const logDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : today()
+    if (logDate > today()) throw new Error('睡眠日期不能晚于今天')
+    if (logDate < '2020-01-01') throw new Error('睡眠日期不正确')
+    const payload = {
+      date: logDate,
       bedTime,
       wakeTime,
       durationMinutes,
       quality,
-      note: String(params.note || '').trim().slice(0, 100),
-      createdAt: new Date().toISOString()
-    }, memberId)
+      note: String(params.note || '').trim().slice(0, 100)
+    }
+    const existingList = memberId ? await listRecords('sleep', { memberId, limit: 500 }) : []
+    const existing = existingList.find(item => item.date === logDate)
+    if (existing) {
+      const updated = await updateRecord('sleep', existing._id, { ...payload, updatedAt: new Date().toISOString() })
+      return { success: true, updated: true, record: updated }
+    }
+    const record = await insertRecord('sleep', { ...payload, createdAt: new Date().toISOString() }, memberId)
+    return { success: true, updated: false, record }
   }
   if (action === 'delete') return deleteRecord('sleep', params.id)
   throw new Error('不支持的睡眠操作')
@@ -560,7 +769,7 @@ async function sleepLogs(params = {}) {
 async function dashboard() {
   const session = await ensureSession()
   const profile = await getProfile(session)
-  if (profile && profile.role === 'coach') {
+  if (profile && profile.role === 'coach' && profileStatus(profile) === 'active') {
     const [uploads, diets, logs, members, plans, feedbacks] = await Promise.all([
       listRecords('assessment_upload', { limit: 500 }),
       listRecords('diet', { limit: 500 }),
@@ -571,7 +780,9 @@ async function dashboard() {
     ])
     const cutoff = new Date(Date.now() - 2 * 86400000 + 8 * 3600 * 1000).toISOString().slice(0, 10)
     const inactive = members.filter(member => !logs.some(log => log.memberId === member.recordId && log.date >= cutoff)).length
-    const activePlans = plans.filter(plan => plan.status === 'active')
+    const dailyPlans = plans.filter(plan => planTypeOf(plan) === 'daily')
+    const phasePlans = plans.filter(plan => planTypeOf(plan) === 'phase')
+    const activePlans = dailyPlans.filter(plan => plan.status === 'active')
     const donePlans = activePlans.filter(plan => planCompletion(plan, logs).completedByMember)
     const pendingAssessments = uploads.filter(item => item.status !== 'reviewed').length
     const pendingDiet = diets.filter(item => !item.reviewed).length
@@ -581,8 +792,10 @@ async function dashboard() {
       pendingTotal: pendingAssessments + pendingDiet + pendingLogs,
       inactiveMembers: inactive, memberCount: members.length,
       activePlans: activePlans.length - donePlans.length,
-      draftPlans: plans.filter(plan => plan.status === 'draft').length,
-      completedPlans: donePlans.length + plans.filter(plan => plan.status === 'archived').length,
+      draftPlans: dailyPlans.filter(plan => plan.status === 'draft').length,
+      completedPlans: donePlans.length + dailyPlans.filter(plan => plan.status === 'archived').length,
+      activePhases: phasePlans.filter(plan => plan.status === 'active').length,
+      draftPhases: phasePlans.filter(plan => plan.status === 'draft').length,
       pendingFeedback: feedbacks.filter(item => item.status !== 'resolved').length
     }
   }
@@ -592,7 +805,7 @@ async function dashboard() {
   const memberRow = await cloud.database.from('members').select('*').eq('id', memberId).maybeSingle().then(unwrap).catch(() => null)
   const memberName = (memberRow && memberRow.data && memberRow.data.name) || ''
   const [plans, logs, diets, tests, uploads, sleeps] = await Promise.all([
-    listRecords('plan', { memberId, limit: 100 }), listRecords('log', { memberId, limit: 100 }),
+    listRecords('plan', { memberId, limit: 500 }), listRecords('log', { memberId, limit: 100 }),
     listRecords('diet', { memberId, limit: 100 }), listRecords('assessment', { memberId, limit: 100 }),
     listRecords('assessment_upload', { memberId, limit: 100 }), listRecords('sleep', { memberId, limit: 100 })
   ])
@@ -602,36 +815,96 @@ async function dashboard() {
         ...item, coachFeedback: item.reviewNote, source: 'assessment_upload'
       })))
     .sort((a, b) => String(b.reviewedAt || b.date || b.testDate || '').localeCompare(String(a.reviewedAt || a.date || a.testDate || '')))[0] || null
-  const activePlans = plans.filter(item => item.status === 'active')
+  const activePlans = plans.filter(item => planTypeOf(item) === 'daily' && item.status === 'active')
+  const phase = plans.find(item => planTypeOf(item) === 'phase' && item.status === 'active') || null
   const plan = activePlans.find(item => !planCompletion(item, logs).completedByMember) || activePlans[0] || null
   const planState = plan ? planCompletion(plan, logs) : { completedByMember: false, completedAt: '' }
   const planTodayDone = plan
     ? logs.some(item => item.date === today() && (!item.planId || item.planId === plan._id))
     : false
-  const sleep = sleeps.length ? {
-    count: sleeps.length,
-    latest: sleeps[0],
-    avgDuration: Math.round(sleeps.reduce((s, x) => s + (Number(x.durationMinutes) || 0), 0) / sleeps.length),
-    avgQuality: Math.round(sleeps.reduce((s, x) => s + (Number(x.quality) || 0), 0) / sleeps.length * 10) / 10
+  const sleepList = sortByDayDesc(sleeps)
+  const sleep = sleepList.length ? {
+    count: sleepList.length,
+    latest: sleepList[0],
+    avgDuration: Math.round(sleepList.reduce((s, x) => s + (Number(x.durationMinutes) || 0), 0) / sleepList.length),
+    avgQuality: Math.round(sleepList.reduce((s, x) => s + (Number(x.quality) || 0), 0) / sleepList.length * 10) / 10
   } : { count: 0, latest: null, avgDuration: 0, avgQuality: 0 }
   return {
-    role: 'member', bound: true, plan,
+    role: 'member', bound: true, plan, phase,
     memberName, nickName,
     planCompleted: planState.completedByMember,
     planCompletedAt: planState.completedAt || '',
     planUpdatedAt: plan ? plan.updatedAt || plan.createdAt || '' : '',
     todayCompleted: plan ? (planTodayDone || planState.completedByMember) : logs.some(item => item.date === today()),
     feedback,
-    latestAssessment: tests[0] || null,
+    latestAssessment: sortByDayDesc(tests)[0] || null,
     sleep
   }
+}
+
+// 红点提醒数据：
+// 教练 = 待处理（体测/饮食/训练点评/反馈）+ 管理员待审核教练数；
+// 会员 = 教练回复的意见反馈 + 教练点评（训练/饮食/体测），由前端按本地已读记录算未读数。
+async function notify() {
+  const session = await ensureSession()
+  const profile = await getProfile(session)
+  if (!profile) return { role: 'guest', total: 0 }
+  if (profile.role === 'coach') {
+    if (profileStatus(profile) !== 'active') return { role: 'coach', total: 0, pendingCoaches: 0 }
+    const dash = await dashboard()
+    let pendingCoaches = 0
+    if (profileIsAdmin(profile)) {
+      const rows = unwrap(await cloud.database.from('profiles').select('owner_id,data').eq('role', 'coach').limit(300)) || []
+      pendingCoaches = rows.filter(row => {
+        const data = row.data || {}
+        return (data.status || 'active') === 'pending'
+      }).length
+    }
+    const total = (dash.pendingAssessments || 0) + (dash.pendingDiet || 0) + (dash.pendingLogs || 0) + (dash.pendingFeedback || 0) + pendingCoaches
+    return {
+      role: 'coach',
+      pendingAssessments: dash.pendingAssessments || 0,
+      pendingDiet: dash.pendingDiet || 0,
+      pendingLogs: dash.pendingLogs || 0,
+      pendingFeedback: dash.pendingFeedback || 0,
+      pendingCoaches,
+      total
+    }
+  }
+  const memberId = await getBodyMemberId(session)
+  if (!memberId) return { role: 'member', bound: false, total: 0, feedbackReplies: [], reviews: [] }
+  const [feedbacks, logs, diets, tests, uploads] = await Promise.all([
+    listRecords('feedback', { limit: 200 }).catch(() => []),
+    listRecords('log', { memberId, limit: 100 }).catch(() => []),
+    listRecords('diet', { memberId, limit: 100 }).catch(() => []),
+    listRecords('assessment', { memberId, limit: 100 }).catch(() => []),
+    listRecords('assessment_upload', { memberId, limit: 100 }).catch(() => [])
+  ])
+  const feedbackReplies = feedbacks
+    .filter(item => String(item.reply || '').trim())
+    .map(item => ({ id: item._id, ts: String(item.repliedAt || item.updatedAt || item.createdAt || '') }))
+    .filter(item => item.id && item.ts)
+  const reviews = []
+  const pushReviews = (source, items, field) => {
+    for (const item of items || []) {
+      if (!String(item[field] || '').trim()) continue
+      const ts = String(item.reviewedAt || item.updatedAt || item.date || item.testDate || item.createdAt || '')
+      if (item._id && ts) reviews.push({ source, id: item._id, ts })
+    }
+  }
+  pushReviews('log', logs, 'reviewNote')
+  pushReviews('diet', diets, 'reviewNote')
+  pushReviews('assessment', tests, 'coachFeedback')
+  pushReviews('upload', uploads, 'reviewNote')
+  return { role: 'member', bound: true, feedbackReplies, reviews }
 }
 
 async function listMembers() {
   const session = await ensureSession()
   const profile = await getProfile(session)
+  const coachActive = !!(profile && profile.role === 'coach' && profileStatus(profile) === 'active')
   let rows
-  if (profile && profile.role === 'coach') {
+  if (coachActive) {
     rows = unwrap(await cloud.database.from('members').select('*').order('created_at', { ascending: false }).limit(200)) || []
   } else {
     rows = unwrap(await cloud.database.from('members').select('*').eq('id', profile && profile.data.memberId).limit(1)) || []
@@ -639,11 +912,19 @@ async function listMembers() {
   const members = []
   for (const row of rows) {
     let data = row.data || {}
-    if (profile && profile.role === 'coach' && (!data.bindCode || /^([A-Z2-9])\1{7}$/.test(data.bindCode))) {
+    if (coachActive && (!data.bindCode || /^([A-Z2-9])\1{7}$/.test(data.bindCode))) {
       data = { ...data, bindCode: generateBindCode() }
-      unwrap(await cloud.database.from('members').update({ data }).eq('id', row.id).select())
+      for (let attempt = 0; attempt < 4; attempt++) {
+        try {
+          unwrap(await cloud.database.from('members').update({ data }).eq('id', row.id).select())
+          break
+        } catch (err) {
+          if (!isDuplicateKeyError(err) || attempt === 3) throw err
+          data = { ...data, bindCode: generateBindCode() }
+        }
+      }
     }
-    const tests = profile && profile.role === 'coach' ? await listRecords('assessment', { memberId: row.id, limit: 100 }) : []
+    const tests = coachActive ? await listRecords('assessment', { memberId: row.id, limit: 100 }) : []
     const latest = tests[0]
     const first = tests[tests.length - 1]
     members.push({
@@ -659,16 +940,32 @@ async function listMembers() {
 async function saveMember(params) {
   const session = await ensureSession()
   await requireCoach(session)
-  const id = params.recordId || `member-${Date.now()}`
+  const id = params.recordId || `member-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
   const data = { ...params }
   delete data.recordId
-  if (!data.bindCode || /^([A-Z2-9])\1{7}$/.test(data.bindCode)) {
-    data.bindCode = generateBindCode()
+  if (params.recordId) {
+    // 依赖 RLS：不是本人名下会员时查不到，明确提示而不是静默失败
+    const existing = unwrap(await cloud.database.from('members').select('*').eq('id', id).maybeSingle())
+    if (!existing) throw new Error('会员不存在或无权修改')
   }
-  const row = { id, owner_id: session.user.id, data, created_at: new Date().toISOString() }
-  const result = params.recordId
-    ? await cloud.database.from('members').update({ data }).eq('id', id).select().single()
-    : await cloud.database.from('members').insert(row).select().single()
+  const needsCode = !data.bindCode || /^([A-Z2-9])\1{7}$/.test(data.bindCode)
+  if (needsCode) data.bindCode = generateBindCode()
+  let result
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const row = { id, owner_id: session.user.id, data, created_at: new Date().toISOString() }
+      result = params.recordId
+        ? await cloud.database.from('members').update({ data }).eq('id', id).select().single()
+        : await cloud.database.from('members').insert(row).select().single()
+      break
+    } catch (err) {
+      if (needsCode && attempt < 3 && isDuplicateKeyError(err)) {
+        data.bindCode = generateBindCode()
+        continue
+      }
+      throw err
+    }
+  }
   return rowToObject(unwrap(result))
 }
 
@@ -821,7 +1118,7 @@ async function feedback(params = {}) {
     const type = ['功能建议', '使用问题', '其他'].includes(params.type) ? params.type : '功能建议'
     let memberId = null
     let submitter = ''
-    if (profile.role === 'coach') {
+    if (profile.role === 'coach' && profileStatus(profile) === 'active') {
       submitter = (profile.data && profile.data.nickName) || '教练'
     } else {
       memberId = await getBodyMemberId(session)
@@ -840,11 +1137,30 @@ async function feedback(params = {}) {
   if (action === 'resolve') {
     await requireCoach(session)
     const status = params.status === 'open' ? 'open' : 'resolved'
-    return updateRecord('feedback', params.id, {
+    // 只改状态，不动已有的回复内容，避免点「重新打开/标记已处理」把回复清掉
+    const patch = {
       status,
-      reply: params.reply || '',
       resolvedAt: status === 'resolved' ? new Date().toISOString() : ''
-    })
+    }
+    if (typeof params.reply === 'string' && params.reply.trim()) {
+      patch.reply = params.reply.trim()
+      patch.repliedAt = new Date().toISOString()
+    }
+    return updateRecord('feedback', params.id, patch)
+  }
+  if (action === 'reply') {
+    await requireCoach(session)
+    const reply = String(params.reply || '').trim()
+    if (!reply) throw new Error('请先填写回复内容')
+    if (reply.length > 300) throw new Error('回复内容最多 300 字')
+    const now = new Date().toISOString()
+    const patch = { reply, repliedAt: now }
+    // 回复默认同时标记为已处理；传 resolve:false 则只回复不改状态
+    if (params.resolve !== false) {
+      patch.status = 'resolved'
+      patch.resolvedAt = now
+    }
+    return updateRecord('feedback', params.id, patch)
   }
   if (action === 'delete') {
     await deleteRecord('feedback', params.id)
@@ -910,9 +1226,12 @@ const api = {
   saveMember,
   updateProfile,
   feedback,
+  notify,
   bindingStatus,
   bindCoach,
   unbindCoach,
+  applyCoach,
+  coachAdmin,
   importFeishuData
 }
 

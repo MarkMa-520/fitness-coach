@@ -126,6 +126,10 @@ Page({
     wx.navigateTo({ url: '/pages/assessment-inbox/assessment-inbox' })
   },
 
+  onPhasesTap() {
+    wx.navigateTo({ url: '/pages/phase/phase?tab=active' })
+  },
+
   onDraftPlansTap() {
     wx.navigateTo({ url: '/pages/plan/plan?tab=draft' })
   },

@@ -1,12 +1,23 @@
 <view class="inbox-page">
-  <view class="summary">{{isCoach ? '会员上传的体测单' : '我上传的体测单'}} · {{records.length}} 条</view>
+  <view class="summary">{{isCoach ? '会员上传的体测单' : '我上传的体测单'}} · 共 {{records.length}} 条</view>
+  <view class="timeline-bar">
+    <picker mode="date" value="{{filterDate || today}}" end="{{today}}" bindchange="onFilterDateChange">
+      <view class="timeline-picker {{filterDate ? 'active' : ''}}">{{filterDate ? filterDate : '按日期回看'}} ▾</view>
+    </picker>
+    <text class="timeline-count">{{filteredRecords.length}} 条{{filterDate ? ' · 当天' : ' · 全部'}}</text>
+    <view class="timeline-clear" wx:if="{{filterDate}}" bindtap="clearFilterDate">全部</view>
+  </view>
   <view wx:if="{{!loading && records.length === 0}}" class="empty">
     <view class="empty-icon">▧</view>
     <view class="empty-title">还没有体测图片</view>
     <view class="empty-desc">{{isCoach ? '会员上传后会显示在这里' : '从首页「上传体测单」提交'}}</view>
   </view>
-  <view class="record" wx:for="{{records}}" wx:key="_id">
-    <image class="thumb" src="{{item.imageUrl}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreview" />
+  <view wx:if="{{!loading && records.length > 0 && filteredRecords.length === 0}}" class="empty">
+    <view class="empty-title">这一天没有体测单</view>
+    <view class="empty-desc">换一个日期，或点「全部」查看所有体测单。</view>
+  </view>
+  <view class="record" wx:for="{{filteredRecords}}" wx:key="_id">
+    <image class="thumb" src="{{item.imageUrl}}" mode="aspectFill" data-id="{{item._id}}" bindtap="onPreview" />
     <view class="content">
       <view class="name-row">
         <text class="name">{{item.memberName}}</text>
@@ -17,7 +28,7 @@
       <view class="meta" wx:if="{{item.note}}">备注：{{item.note}}</view>
       <view class="meta" wx:if="{{item.reviewNote}}">教练回复：{{item.reviewNote}}</view>
       <view class="actions">
-        <view class="btn" data-index="{{index}}" bindtap="onPreview">查看原图</view>
+        <view class="btn" data-id="{{item._id}}" bindtap="onPreview">查看原图</view>
         <view class="btn primary" wx:if="{{isCoach}}" data-id="{{item._id}}" bindtap="onReview">处理</view>
         <view class="btn" wx:if="{{isCoach && item.memberId}}" data-member-id="{{item.memberId}}" bindtap="onEnterAssessment">录入体测</view>
         <view class="btn danger" data-id="{{item._id}}" bindtap="onDelete">删除</view>

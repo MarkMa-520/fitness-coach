@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "申请成为教练",
+  "usingComponents": {
+    "privacy-popup": "/components/privacy-popup/privacy-popup"
+  }
+}

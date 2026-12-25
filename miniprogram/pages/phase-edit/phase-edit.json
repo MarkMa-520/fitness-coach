@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "阶段方案",
+  "usingComponents": {
+    "loading": "/components/loading/loading"
+  }
+}

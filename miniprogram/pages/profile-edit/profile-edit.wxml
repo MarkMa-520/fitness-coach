@@ -33,3 +33,5 @@
 
   <button class="save-btn" loading="{{saving}}" disabled="{{saving}}" bindtap="onSave">保存资料</button>
 </view>
+
+<privacy-popup />

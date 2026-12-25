@@ -1,0 +1,130 @@
+<!-- pages/phase/phase.wxml -->
+<view class="phase-page">
+  <view class="phase-hero">
+    <text class="phase-hero-title">{{isCoach ? '阶段方案' : '我的阶段方案'}}</text>
+    <text class="phase-hero-desc" wx:if="{{isCoach}}">整个阶段的大方案：写清阶段目标、实现预期和注意事项，发布后会员端同步可见。每天具体练什么，在「日常训练计划」里安排。</text>
+    <text class="phase-hero-desc" wx:else>教练为整个阶段制定的大方案：阶段目标、实现预期和注意事项。每天具体练什么，在「我的计划」里查看。</text>
+  </view>
+
+  <!-- 状态切换 -->
+  <view class="tab-bar">
+    <view
+      class="tab-item {{activeTab === item.value ? 'active' : ''}}"
+      wx:for="{{tabs}}"
+      wx:key="value"
+      data-value="{{item.value}}"
+      bindtap="onTabTap"
+    >
+      {{item.label}}
+    </view>
+  </view>
+
+  <loading visible="{{loading}}" text="加载中..." />
+
+  <!-- 未登录 -->
+  <view class="phase-list" wx:if="{{!loading && !isLoggedIn}}">
+    <empty-state icon="🔒" title="请先登录" description="登录后查看阶段方案" actionText="去登录" bind:action="onLoginTap" />
+  </view>
+
+  <!-- 列表 -->
+  <view class="phase-list" wx:if="{{!loading && isLoggedIn}}">
+    <block wx:if="{{isCoach}}">
+      <empty-state
+        wx:if="{{plans.length === 0 && activeTab === 'draft'}}"
+        icon="📝"
+        title="草稿箱为空"
+        description="新建的阶段方案先存到草稿箱，确认没问题后在草稿箱发布给会员"
+        actionText="新建阶段方案"
+        bind:action="onCreatePhase"
+      />
+      <empty-state
+        wx:elif="{{plans.length === 0 && activeTab === 'active'}}"
+        icon="🧭"
+        title="暂无进行中的阶段方案"
+        description="从草稿箱发布，或新建一份阶段方案"
+        actionText="新建阶段方案"
+        bind:action="onCreatePhase"
+      />
+      <empty-state
+        wx:elif="{{plans.length === 0}}"
+        icon="🗂"
+        title="暂无已结束的阶段方案"
+        description="进行中的阶段方案点「结束阶段」后会归档到这里"
+      />
+    </block>
+    <block wx:else>
+      <empty-state
+        wx:if="{{plans.length === 0 && activeTab === 'active'}}"
+        icon="🧭"
+        title="暂无进行中的阶段方案"
+        description="教练发布阶段方案后会显示在这里，每天的训练安排请到「我的计划」查看"
+      />
+      <empty-state
+        wx:elif="{{plans.length === 0}}"
+        icon="🗂"
+        title="暂无已结束的阶段方案"
+        description="阶段结束后，过往方案会归档到这里方便回看"
+      />
+    </block>
+
+    <view
+      class="phase-item"
+      wx:for="{{plans}}"
+      wx:key="_id"
+      data-id="{{item._id}}"
+      data-name="{{item.name}}"
+      bindtap="onPhaseTap"
+    >
+      <view class="phase-item-head">
+        <view class="phase-item-name">{{item.name}}</view>
+        <view class="phase-badge {{item.status}}">{{item.statusText}}</view>
+      </view>
+
+      <view class="phase-member" wx:if="{{isCoach && item.memberName}}">会员：{{item.memberName}}</view>
+
+      <view class="phase-meta">
+        <text class="phase-meta-item" wx:if="{{item.periodText}}">🗓 {{item.periodText}}</text>
+        <text class="phase-meta-item" wx:if="{{item.goalText}}">🎯 {{item.goalText}}</text>
+      </view>
+
+      <view class="phase-block" wx:if="{{item.expectation}}">
+        <text class="phase-block-label">实现预期</text>
+        <text class="phase-block-text {{!isCoach || expandedId === item._id ? 'full' : ''}}">{{item.expectation}}</text>
+      </view>
+      <view class="phase-block warn" wx:if="{{item.precautions}}">
+        <text class="phase-block-label">注意事项</text>
+        <text class="phase-block-text {{!isCoach || expandedId === item._id ? 'full' : ''}}">{{item.precautions}}</text>
+      </view>
+
+      <!-- 会员展开后显示阶段整体安排 -->
+      <view class="phase-block desc" wx:if="{{!isCoach && expandedId === item._id}}">
+        <text class="phase-block-label">阶段整体安排</text>
+        <text class="phase-block-text full">{{item.description || '教练暂未填写整体安排'}}</text>
+      </view>
+
+      <view class="phase-item-footer">
+        <view class="phase-actions" wx:if="{{isCoach}}">
+          <block wx:if="{{item.status === 'draft'}}">
+            <view class="btn btn-secondary btn-sm" data-id="{{item._id}}" catchtap="onDelete">删除</view>
+            <view class="btn btn-primary btn-sm" data-id="{{item._id}}" data-name="{{item.name}}" catchtap="onPublish">
+              {{publishingId === item._id ? '发布中...' : '发布方案'}}
+            </view>
+          </block>
+          <block wx:elif="{{item.status === 'active'}}">
+            <view class="btn btn-secondary btn-sm" data-id="{{item._id}}" data-name="{{item.name}}" catchtap="onArchive">结束阶段</view>
+            <view class="btn btn-primary btn-sm">编辑方案</view>
+          </block>
+          <block wx:else>
+            <view class="btn btn-secondary btn-sm">查看 / 编辑</view>
+          </block>
+        </view>
+        <text class="phase-expand-hint" wx:else>{{expandedId === item._id ? '收起 ▲' : '查看完整方案 ▼'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 新建按钮 -->
+  <view class="fab" bindtap="onCreatePhase" wx:if="{{isLoggedIn && isCoach}}">
+    <text class="fab-icon">+</text>
+  </view>
+</view>

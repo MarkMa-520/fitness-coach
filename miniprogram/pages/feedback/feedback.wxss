@@ -285,3 +285,169 @@
   color: #FFF;
   font-weight: 600;
 }
+
+/* 回复与状态按钮并排 */
+.item-actions {
+  gap: 14rpx;
+}
+
+/* 反馈回复展示（教练与会员共用） */
+.item-reply {
+  margin-top: 16rpx;
+  padding: 16rpx 20rpx;
+  background: #F3FBF7;
+  border-left: 6rpx solid #00C97B;
+  border-radius: 12rpx;
+}
+
+.reply-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8rpx;
+}
+
+.reply-label {
+  font-size: 23rpx;
+  font-weight: 600;
+  color: #00A866;
+}
+
+.reply-time {
+  font-size: 21rpx;
+  color: #9AA3B2;
+}
+
+.reply-text {
+  display: block;
+  font-size: 26rpx;
+  line-height: 1.65;
+  color: #2B3348;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.item-reply-hint {
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  color: #9AA3B2;
+}
+
+/* 回复弹层 */
+.sheet-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 900;
+  display: flex;
+  align-items: flex-end;
+}
+
+.sheet {
+  width: 100%;
+  max-height: 86vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #FFFFFF;
+  border-radius: 28rpx 28rpx 0 0;
+  padding: 28rpx 32rpx calc(env(safe-area-inset-bottom) + 32rpx);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.sheet-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #1A1F3C;
+}
+
+.sheet-close {
+  font-size: 28rpx;
+  color: #8A94A6;
+  padding: 8rpx 12rpx;
+}
+
+.sheet-quote {
+  background: #F7F8FA;
+  border-radius: 16rpx;
+  padding: 16rpx 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.sheet-quote-label {
+  display: block;
+  font-size: 22rpx;
+  color: #9AA3B2;
+  margin-bottom: 6rpx;
+}
+
+.sheet-quote-text {
+  display: block;
+  font-size: 25rpx;
+  line-height: 1.6;
+  color: #45506A;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.sheet-textarea {
+  width: 100%;
+  min-height: 180rpx;
+  box-sizing: border-box;
+  padding: 20rpx;
+  background: #F7F8FA;
+  border-radius: 16rpx;
+  font-size: 27rpx;
+  line-height: 1.6;
+}
+
+.sheet-count {
+  text-align: right;
+  font-size: 22rpx;
+  color: #9AA3B2;
+  margin: 8rpx 0 12rpx;
+}
+
+.sheet-tip {
+  font-size: 23rpx;
+  line-height: 1.6;
+  color: #8A94A6;
+  margin-bottom: 24rpx;
+}
+
+.sheet-actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.sheet-btn {
+  flex: 1;
+  height: 84rpx;
+  line-height: 84rpx;
+  text-align: center;
+  border-radius: 42rpx;
+  font-size: 29rpx;
+  font-weight: 600;
+}
+
+.sheet-btn.ghost {
+  background: #F2F4F7;
+  color: #5A6B7C;
+}
+
+.sheet-btn.primary {
+  background: #00C97B;
+  color: #FFFFFF;
+}
+
+.sheet-btn.disabled {
+  opacity: 0.6;
+}

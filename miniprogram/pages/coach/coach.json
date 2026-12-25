@@ -1,7 +1,8 @@
 {
   "usingComponents": {
     "empty-state": "/components/empty-state/empty-state",
-    "loading": "/components/loading/loading"
+    "loading": "/components/loading/loading",
+    "privacy-popup": "/components/privacy-popup/privacy-popup"
   },
   "navigationBarTitleText": "会员管理",
   "enablePullDownRefresh": true

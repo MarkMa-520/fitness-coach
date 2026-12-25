@@ -3,8 +3,16 @@
     <view class="hero-card"><view class="hero-label">训练记录点评</view><view class="hero-caption">会员打卡后会带着训练感受和自评分推送给你，点评会显示在会员的训练数据页</view></view>
     <view class="panel">
       <view class="panel-title">会员训练记录</view>
+      <view class="timeline-bar">
+        <picker mode="date" value="{{filterDate || today}}" end="{{today}}" bindchange="onFilterDateChange">
+          <view class="timeline-picker {{filterDate ? 'active' : ''}}">{{filterDate ? filterDate : '按日期回看'}} ▾</view>
+        </picker>
+        <text class="timeline-count">{{filteredRecords.length}} 条{{filterDate ? ' · 当天' : ' · 全部'}}</text>
+        <view class="timeline-clear" wx:if="{{filterDate}}" bindtap="clearFilterDate">全部</view>
+      </view>
       <view class="empty" wx:if="{{records.length === 0}}">暂无训练记录。</view>
-      <view class="record coach-record" wx:for="{{records}}" wx:key="_id">
+      <view class="empty" wx:if="{{records.length > 0 && filteredRecords.length === 0}}">这一天没有训练记录。</view>
+      <view class="record coach-record" wx:for="{{filteredRecords}}" wx:key="_id">
         <view class="record-main">
           <text class="record-name">{{item.nameText}}</text>
           <text class="record-date">{{item.dateText}}{{item.memberName ? ' · ' + item.memberName : ''}}</text>
@@ -42,24 +50,25 @@
         </view>
       </view>
     </view>
-    <view class="panel">
-      <view class="panel-title">{{planId ? '今日训练打卡' : '补记一次训练'}}</view>
-      <view class="plan-tip" wx:if="{{planId}}">来自教练发布的训练计划，名称和时长已自动带入，确认后保存即可打卡。</view>
-      <input class="input" value="{{workoutName}}" maxlength="40" placeholder="训练名称（选填）" bindinput="onNameInput" />
-      <view class="duration-row"><input class="input" type="number" value="{{duration}}" maxlength="3" placeholder="时长" bindinput="onDurationInput" /><text class="unit-label">分钟</text></view>
-      <view class="rating-block">
-        <text class="rating-label">本次训练感受（1~10 分）</text>
-        <view class="rating-grid">
-          <view class="rating-item {{rating === item ? 'active' : ''}}" wx:for="{{ratingScores}}" wx:key="*this" data-score="{{item}}" bindtap="onRatingTap">{{item}}</view>
-        </view>
+    <view class="log-cta" bindtap="openLogSheet">
+      <view class="log-cta-main">
+        <text class="log-cta-title">＋ 记一次训练</text>
+        <text class="log-cta-desc">今天或之前练完都能记：填上日期、时长和感受，提交后教练可点评</text>
       </view>
-      <textarea class="textarea" value="{{feedback}}" maxlength="200" placeholder="训练感受（选填）：比如哪个动作吃力、状态如何" bindinput="onFeedbackInput" />
-      <button class="save-btn" loading="{{saving}}" disabled="{{saving}}" bindtap="saveWorkout">{{planId ? '保存并提交打卡' : '保存训练记录'}}</button>
+      <text class="log-cta-arrow">›</text>
     </view>
     <view class="panel">
       <view class="panel-title">打卡记录</view>
+      <view class="timeline-bar">
+        <picker mode="date" value="{{filterDate || today}}" end="{{today}}" bindchange="onFilterDateChange">
+          <view class="timeline-picker {{filterDate ? 'active' : ''}}">{{filterDate ? filterDate : '按日期回看'}} ▾</view>
+        </picker>
+        <text class="timeline-count">{{filteredRecords.length}} 条{{filterDate ? ' · 当天' : ' · 全部'}}</text>
+        <view class="timeline-clear" wx:if="{{filterDate}}" bindtap="clearFilterDate">全部</view>
+      </view>
       <view class="empty" wx:if="{{records.length === 0}}">还没有训练记录。</view>
-      <view class="record member-record" wx:for="{{records}}" wx:key="_id">
+      <view class="empty" wx:if="{{records.length > 0 && filteredRecords.length === 0}}">这一天没有训练记录。</view>
+      <view class="record member-record" wx:for="{{filteredRecords}}" wx:key="_id">
         <view class="record-main">
           <text class="record-name">{{item.nameText}}</text>
           <text class="record-date">{{item.dateText}}</text>
@@ -72,4 +81,48 @@
       </view>
     </view>
   </block>
+
+  <!-- 「记一次训练」底部弹层（仅会员） -->
+  <view class="sheet-mask" wx:if="{{sheetVisible && !coachMode}}" catchtouchmove="noop" bindtap="closeLogSheet">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-head">
+        <text class="sheet-title">{{planId ? '今日训练打卡' : '记一次训练'}}</text>
+        <text class="sheet-close" bindtap="closeLogSheet">✕</text>
+      </view>
+      <view class="plan-tip" wx:if="{{planId}}">来自教练发布的训练计划，名称和时长已自动带入，确认后保存即可打卡。</view>
+      <view class="field" wx:if="{{!planId}}">
+        <text class="field-label">训练日期</text>
+        <picker mode="date" value="{{logDate}}" end="{{today}}" bindchange="onDateChange">
+          <view class="input picker-value">
+            <text>{{logDateText}}</text>
+            <text class="picker-arrow">▾</text>
+          </view>
+        </picker>
+      </view>
+      <view class="field">
+        <text class="field-label">训练内容</text>
+        <input class="input" value="{{workoutName}}" maxlength="40" placeholder="训练名称（选填，如胸肩训练）" bindinput="onNameInput" />
+      </view>
+      <view class="field">
+        <text class="field-label">训练时长</text>
+        <view class="duration-row">
+          <input class="input" type="number" value="{{duration}}" maxlength="3" placeholder="例如 45" bindinput="onDurationInput" />
+          <text class="unit-label">分钟</text>
+        </view>
+      </view>
+      <view class="field">
+        <text class="field-label">本次训练感受（1~10 分，必填）</text>
+        <view class="rating-grid">
+          <view class="rating-item {{rating === item ? 'active' : ''}}" wx:for="{{ratingScores}}" wx:key="*this" data-score="{{item}}" bindtap="onRatingTap">{{item}}</view>
+        </view>
+      </view>
+      <view class="field">
+        <text class="field-label">训练感受（选填）</text>
+        <textarea class="textarea" value="{{feedback}}" maxlength="200" placeholder="比如哪个动作吃力、状态如何" bindinput="onFeedbackInput" />
+      </view>
+      <button class="save-btn" loading="{{saving}}" disabled="{{saving}}" bindtap="saveWorkout">{{saving ? '保存中...' : '保存训练记录'}}</button>
+    </view>
+  </view>
 </view>
+
+<privacy-popup />

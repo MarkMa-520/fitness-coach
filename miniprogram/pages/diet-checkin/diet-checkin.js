@@ -1,5 +1,6 @@
 const { api, uploadFile, withTimeout } = require('../../utils/cloud')
 const { requireLogin } = require('../../utils/auth')
+const { markReviewsRead } = require('../../utils/notify')
 
 Page({
   data: {
@@ -8,16 +9,20 @@ Page({
     content: '',
     adherence: 'normal',
     date: '',
+    today: '',
+    filterDate: '',
     imagePath: '',
     fileID: '',
     submitting: false,
     records: [],
+    filteredRecords: [],
     summary: { total: 0, days: 0, today: 0, week: 0 },
     recordImages: {}
   },
 
   onLoad() {
-    this.setData({ date: beijingToday() })
+    const today = beijingToday()
+    this.setData({ date: today, today })
     this.init()
   },
 
@@ -102,8 +107,10 @@ Page({
   },
 
   async loadRecords() {
-    const records = await api.dietCheckins({ action: 'listMine', limit: 30 }).catch(() => [])
+    const records = await api.dietCheckins({ action: 'listMine', limit: 365 }).catch(() => [])
     const list = records || []
+    // 会员查看饮食打卡页时，把已有教练点评记为已读
+    markReviewsRead('diet', list)
     const ids = list.map(item => item.fileID)
       .filter(id => id && !String(id).startsWith('data:'))
     const urlMap = ids.length ? await api.resolveFiles(ids).catch(() => ({})) : {}
@@ -112,7 +119,26 @@ Page({
       if (item.fileID && String(item.fileID).startsWith('data:')) recordImages[item._id] = item.fileID
       else if (urlMap[item.fileID]) recordImages[item._id] = urlMap[item.fileID]
     }
-    this.setData({ records: list, recordImages })
+    const filterDate = this.data.filterDate
+    this.setData({
+      records: list,
+      filteredRecords: filterDate ? list.filter(item => item.date === filterDate) : list,
+      recordImages
+    })
+  },
+
+  onFilterDateChange(e) {
+    const value = String(e.detail.value || '')
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return
+    const filterDate = value
+    this.setData({
+      filterDate,
+      filteredRecords: this.data.records.filter(item => item.date === filterDate)
+    })
+  },
+
+  clearFilterDate() {
+    this.setData({ filterDate: '', filteredRecords: this.data.records })
   },
 
   async submit() {

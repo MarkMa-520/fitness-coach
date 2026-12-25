@@ -1,0 +1,242 @@
+/* pages/phase/phase.wxss */
+.phase-page {
+  min-height: 100vh;
+  background: #F5F6F8;
+  padding-bottom: 180rpx;
+  box-sizing: border-box;
+}
+
+.phase-hero {
+  margin: 24rpx 32rpx 20rpx;
+  padding: 30rpx 30rpx;
+  border-radius: 22rpx;
+  background: linear-gradient(135deg, #1A1F3C 0%, #0F3460 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.phase-hero-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.phase-hero-desc {
+  font-size: 23rpx;
+  line-height: 1.6;
+  color: #AEB4C0;
+}
+
+.tab-bar {
+  display: flex;
+  background: #FFFFFF;
+  padding: 12rpx 32rpx;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 2rpx solid #EEF0F3;
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 0;
+  font-size: 28rpx;
+  color: #6B7280;
+  position: relative;
+}
+
+.tab-item.active {
+  color: #1A1A2E;
+  font-weight: 700;
+}
+
+.tab-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44rpx;
+  height: 6rpx;
+  border-radius: 3rpx;
+  background: #00C97B;
+}
+
+.phase-list {
+  padding: 24rpx 32rpx;
+}
+
+.phase-item {
+  background: #FFFFFF;
+  border-radius: 22rpx;
+  padding: 28rpx;
+  margin-bottom: 22rpx;
+  box-shadow: 0 2rpx 10rpx rgba(15, 23, 42, 0.04);
+}
+
+.phase-item-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 12rpx;
+}
+
+.phase-item-name {
+  flex: 1;
+  font-size: 31rpx;
+  font-weight: 700;
+  color: #1A1A2E;
+  line-height: 1.45;
+}
+
+.phase-badge {
+  flex: none;
+  font-size: 21rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  background: #F1F3F6;
+  color: #6B7280;
+}
+
+.phase-badge.active {
+  background: #E6F9F0;
+  color: #00A868;
+  font-weight: 600;
+}
+
+.phase-badge.draft {
+  background: #FFF6E5;
+  color: #B7791F;
+}
+
+.phase-badge.archived {
+  background: #EEF1F5;
+  color: #7B8794;
+}
+
+.phase-member {
+  display: inline-block;
+  font-size: 22rpx;
+  color: #007A4D;
+  background: #E8F8F0;
+  padding: 4rpx 14rpx;
+  border-radius: 20rpx;
+  margin-bottom: 14rpx;
+}
+
+.phase-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18rpx;
+  margin-bottom: 14rpx;
+}
+
+.phase-meta-item {
+  font-size: 24rpx;
+  color: #5A6B7C;
+}
+
+.phase-block {
+  background: #F5F8FF;
+  border-radius: 14rpx;
+  padding: 16rpx 18rpx;
+  margin-bottom: 12rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.phase-block.warn {
+  background: #FFF9EC;
+}
+
+.phase-block-label {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #3B5BDB;
+}
+
+.phase-block.warn .phase-block-label {
+  color: #A8730A;
+}
+
+.phase-block-text {
+  font-size: 25rpx;
+  line-height: 1.65;
+  color: #475467;
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.phase-block-text.full {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+.phase-block.desc {
+  background: #F3F7F4;
+}
+
+.phase-block.desc .phase-block-label {
+  color: #007A4D;
+}
+
+.phase-expand-hint {
+  font-size: 23rpx;
+  color: #8A94A6;
+}
+
+.phase-item-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8rpx;
+}
+
+.phase-actions {
+  display: flex;
+  gap: 16rpx;
+}
+
+.phase-actions .btn-primary {
+  background: #00C97B;
+  color: #FFFFFF;
+}
+
+.phase-actions .btn-secondary {
+  background: #F5F6F8;
+  color: #1A1A2E;
+  border: 2rpx solid #E5E7EB;
+}
+
+.fab {
+  position: fixed;
+  right: 40rpx;
+  bottom: calc(env(safe-area-inset-bottom) + 60rpx);
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  background: #00C97B;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10rpx 28rpx rgba(0, 201, 123, 0.35);
+  z-index: 99;
+}
+
+.fab:active {
+  transform: scale(0.94);
+}
+
+.fab-icon {
+  font-size: 54rpx;
+  color: #FFFFFF;
+  font-weight: 300;
+  line-height: 1;
+}

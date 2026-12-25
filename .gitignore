@@ -4,3 +4,10 @@ miniprogram/miniprogram_npm/
 project.private.config.json
 .DS_Store
 *.log
+
+# 真实会员数据与导入产物，禁止提交到 Git
+import-data/raw/
+import-data/out/
+
+# 本地测试输出
+tests/.e2e-last-run.txt

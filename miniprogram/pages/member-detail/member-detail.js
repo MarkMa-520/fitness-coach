@@ -231,6 +231,10 @@ Page({
     wx.navigateTo({ url: `/pages/plan-edit/plan-edit?memberId=${this.data.recordId}` })
   },
 
+  onCreatePhase() {
+    wx.navigateTo({ url: `/pages/phase-edit/phase-edit?memberId=${this.data.recordId}` })
+  },
+
   onEnterAssessment() {
     wx.navigateTo({ url: `/pages/assessment-edit/assessment-edit?memberId=${this.data.recordId}` })
   },

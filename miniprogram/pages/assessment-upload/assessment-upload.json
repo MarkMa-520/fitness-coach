@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "上传体测单",
-  "usingComponents": {}
+  "usingComponents": {
+    "privacy-popup": "/components/privacy-popup/privacy-popup"
+  }
 }

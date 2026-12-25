@@ -1,10 +1,18 @@
 const { api, withTimeout } = require('../../utils/cloud')
 const { isLoggedIn, isCoach } = require('../../utils/auth')
+const { markReviewsRead } = require('../../utils/notify')
+
+function todayStr() {
+  return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10)
+}
 
 Page({
   data: {
     isCoach: false,
+    today: '',
+    filterDate: '',
     records: [],
+    filteredRecords: [],
     loading: true,
     previewUrls: [],
     currentIndex: 0,
@@ -13,7 +21,7 @@ Page({
   },
 
   onLoad() {
-    this.setData({ isCoach: isCoach() })
+    this.setData({ isCoach: isCoach(), today: todayStr() })
   },
 
   onShow() {
@@ -28,8 +36,10 @@ Page({
     this.setData({ loading: true })
     try {
       const records = this.data.isCoach
-        ? await api.assessmentUploads({ action: 'listCoach', page: 1, pageSize: 50 })
+        ? await api.assessmentUploads({ action: 'listCoach', page: 1, pageSize: 365 })
         : await api.assessmentUploads({ action: 'listMine' })
+      // 会员查看体测单时，把教练对体测单的点评记为已读
+      if (!this.data.isCoach) markReviewsRead('upload', records || [])
       const ids = (records || []).map(r => r.fileID)
         .filter(id => id && !String(id).startsWith('data:'))
       let urlMap = {}
@@ -40,11 +50,15 @@ Page({
           console.error('resolveFiles:', e)
         }
       }
+      const list = (records || []).map(r => ({
+        ...r,
+        dayText: String(r.testDate || '').slice(0, 10) || String(r.createdAt || '').slice(0, 10),
+        imageUrl: (r.fileID && String(r.fileID).startsWith('data:')) ? r.fileID : (urlMap[r.fileID] || '')
+      }))
+      const filterDate = this.data.filterDate
       this.setData({
-        records: (records || []).map(r => ({
-          ...r,
-          imageUrl: (r.fileID && String(r.fileID).startsWith('data:')) ? r.fileID : (urlMap[r.fileID] || '')
-        })),
+        records: list,
+        filteredRecords: filterDate ? list.filter(item => item.dayText === filterDate) : list,
         loading: false
       })
     } catch (err) {
@@ -54,11 +68,12 @@ Page({
   },
 
   onPreview(e) {
-    const { index } = e.currentTarget.dataset
+    const { id } = e.currentTarget.dataset
     const records = this.data.records
+    const record = records.find(item => item._id === id)
+    if (!record || !record.imageUrl) return wx.showToast({ title: '图片加载失败，请刷新重试', icon: 'none' })
     const urls = records.filter(r => r.imageUrl).map(r => r.imageUrl)
-    const current = records[index].imageUrl
-    if (!current) return wx.showToast({ title: '图片加载失败，请刷新重试', icon: 'none' })
+    const current = record.imageUrl
     if (String(current).indexOf('data:') === 0) {
       try {
         const base64 = current.split(',')[1]
@@ -131,6 +146,19 @@ Page({
       wx.hideLoading()
       wx.showToast({ title: err.message || '保存失败', icon: 'none' })
     }
+  },
+
+  onFilterDateChange(e) {
+    const value = String(e.detail.value || '')
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return
+    this.setData({
+      filterDate: value,
+      filteredRecords: this.data.records.filter(item => item.dayText === value)
+    })
+  },
+
+  clearFilterDate() {
+    this.setData({ filterDate: '', filteredRecords: this.data.records })
   },
 
   onPullDownRefresh() {

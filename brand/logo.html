@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>教练小本本 · Logo &amp; Slogan</title>
+<style>
+  :root{
+    --ink:#1A1A2E; --ink-2:#242440; --green:#00D97E; --bg:#F3F4F7;
+    --muted:#7A7F8C; --line:#E6E8EE; --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .page{max-width:960px;margin:0 auto;padding:40px 28px 64px}
+  .kicker{font-size:12px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
+  h1{font-size:15px;font-weight:500;color:var(--muted);margin-top:6px}
+  .small{font-size:12px;color:var(--muted)}
+
+  .hero{position:relative;margin-top:18px;background:var(--ink);border-radius:28px;padding:56px 48px;color:#fff;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-90px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(0,217,126,.22),rgba(0,217,126,0) 70%)}
+  .hero-top{display:flex;align-items:center;gap:26px;position:relative;z-index:1}
+  .hero-icon{width:132px;height:132px;border-radius:28px;box-shadow:0 18px 40px rgba(0,0,0,.35);flex:none}
+  .wordmark{font-size:58px;font-weight:800;letter-spacing:.06em;line-height:1.1}
+  .tagline{margin-top:12px;font-size:20px;color:#A9F5D0;letter-spacing:.08em}
+  .hero-bottom{position:relative;z-index:1;margin-top:44px;display:flex;flex-wrap:wrap;gap:10px}
+  .chip{border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:8px 16px;font-size:12px;color:#CFD3E0}
+  .chip b{color:var(--green);font-weight:600}
+
+  section{margin-top:34px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 30px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:22px}
+  .num{font-size:12px;color:var(--green);font-weight:700;letter-spacing:.12em}
+  .sec-head h2{font-size:18px;font-weight:700;letter-spacing:.02em}
+  .sec-head span{font-size:12px;color:var(--muted);margin-left:auto}
+
+  .icon-row{display:flex;align-items:flex-end;gap:26px;flex-wrap:wrap}
+  .icon-big{width:220px;height:220px;border-radius:48px}
+  .icon-tile{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .icon-tile .cap{font-size:11px;color:var(--muted)}
+  .s48{width:48px;height:48px;border-radius:11px}
+  .s72{width:72px;height:72px;border-radius:16px}
+  .s96{width:96px;height:96px;border-radius:21px}
+  .circle-tile{width:96px;height:96px;border-radius:50%;overflow:hidden;border:1px solid var(--line)}
+  .circle-tile img{width:100%;height:100%;display:block}
+
+  .lockup-wrap{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+  .lockup-wrap img{width:100%;display:block}
+
+  .slogan-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .slogan{border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:14px;background:#FAFBFD}
+  .slogan .idx{font-size:11px;color:var(--muted);width:22px;flex:none}
+  .slogan .txt{font-size:16px;font-weight:600;letter-spacing:.03em}
+  .slogan.primary{grid-column:1 / -1;background:linear-gradient(180deg,#1A1A2E,#20203A);border-color:#1A1A2E;color:#fff}
+  .slogan.primary .idx{color:var(--green)}
+  .slogan.primary .txt{font-size:22px}
+  .badge{font-size:11px;font-weight:600;color:#04281A;background:var(--green);padding:3px 9px;border-radius:999px;margin-left:auto;flex:none}
+
+  .colors{display:flex;gap:14px;flex-wrap:wrap}
+  .swatch{flex:1;min-width:140px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .swatch .block{height:72px}
+  .swatch .meta{padding:10px 12px;font-size:12px;color:var(--muted);line-height:1.6}
+  .swatch .meta b{display:block;font-size:13px;color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace}
+
+  .notes{font-size:13px;line-height:1.9;color:#4B4F5C}
+  .notes b{color:var(--ink)}
+  .notes li{margin-left:18px}
+  .alt{display:flex;gap:18px;align-items:center;margin-top:6px;padding-top:18px;border-top:1px dashed var(--line)}
+  .alt img{width:76px;height:76px;border-radius:18px;opacity:.9}
+  .alt .txt{font-size:12px;color:var(--muted);line-height:1.8}
+  .alt .txt b{display:block;color:var(--ink);font-size:13px}
+  @media (max-width:640px){.slogan-list{grid-template-columns:1fr}.hero{padding:36px 24px}.wordmark{font-size:38px}.tagline{font-size:16px}.hero-icon{width:92px;height:92px;border-radius:22px}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker">Brand · 02</div>
+  <h1>教练小本本 · Logo &amp; Slogan（2026.12.24 定名版）</h1>
+
+  <div class="hero">
+    <div class="hero-top">
+      <img class="hero-icon" src="web-icon.png" alt="教练小本本图标" />
+      <div>
+        <div class="wordmark">教练小本本</div>
+        <div class="tagline">好记性，不如小本本。</div>
+      </div>
+    </div>
+    <div class="hero-bottom">
+      <div class="chip">主色 <b>#1A1A2E</b></div>
+      <div class="chip">点缀 <b>#00D97E</b></div>
+      <div class="chip">图形 <b>线圈小本本 + 封面哑铃</b></div>
+      <div class="chip">关键词 <b>小本本 · 好记性</b></div>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-head"><div class="num">01</div><h2>图标</h2><span>App 图标 / 小程序头像</span></div>
+    <div class="icon-row">
+      <img class="icon-big" src="web-icon.png" alt="大图标" />
+      <div class="icon-tile"><div class="circle-tile"><img src="web-icon.png" alt="" /></div><div class="cap">圆形裁切（会员头像位）</div></div>
+      <div class="icon-tile"><img class="s96" src="web-icon.png" alt="" /><div class="cap">96 px</div></div>
+      <div class="icon-tile"><img class="s72" src="web-icon.png" alt="" /><div class="cap">72 px</div></div>
+      <div class="icon-tile"><img class="s48" src="web-icon.png" alt="" /><div class="cap">48 px</div></div>
+    </div>
+    <div class="alt">
+      <img src="legacy/web-icon.png" alt="旧练迹图标（归档）" />
+      <div class="txt"><b>上一版「练迹」图标已归档</b>放在 <code>brand/legacy/</code> 备查；正式资产统一用上面的「线圈本 + 哑铃」新标，与横版锁合里的图标同一版。</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="num">02</div><h2>横版组合</h2><span>图标 + 字标 + Slogan</span></div>
+    <div class="lockup-wrap"><img src="web-lockup.png" alt="横版组合" /></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="num">03</div><h2>Slogan 候选</h2><span>主推一条，其余备选</span></div>
+    <div class="slogan-list">
+      <div class="slogan primary"><div class="idx">01</div><div class="txt">好记性，不如小本本。</div><div class="badge">主推</div></div>
+      <div class="slogan"><div class="idx">02</div><div class="txt">教练记一笔，你练进一步。</div></div>
+      <div class="slogan"><div class="idx">03</div><div class="txt">你练的每一课，都记在小本本上。</div></div>
+      <div class="slogan"><div class="idx">04</div><div class="txt">带练的事，一本全记。</div></div>
+      <div class="slogan"><div class="idx">05</div><div class="txt">练得怎么样，小本本都知道。</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="num">04</div><h2>配色</h2><span>直接沿用小程序现有界面</span></div>
+    <div class="colors">
+      <div class="swatch"><div class="block" style="background:#1A1A2E"></div><div class="meta"><b>#1A1A2E</b>墨蓝 · 导航栏 / 图标底</div></div>
+      <div class="swatch"><div class="block" style="background:#00D97E"></div><div class="meta"><b>#00D97E</b>荧光绿 · 图形 / 高亮</div></div>
+      <div class="swatch"><div class="block" style="background:#F5F6F8;border-bottom:1px solid #E6E8EE"></div><div class="meta"><b>#F5F6F8</b>雾白 · 页面底色</div></div>
+      <div class="swatch"><div class="block" style="background:#FFFFFF;border-bottom:1px solid #E6E8EE"></div><div class="meta"><b>#FFFFFF</b>纯白 · 卡片</div></div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div class="sec-head" style="margin-bottom:14px"><div class="num">05</div><h2>怎么用</h2></div>
+    <ul>
+      <li><b>图标含义</b>：一本带线圈和书签的小本本，封面上压着一只哑铃——教练随身记训练、体测、饮食和睡眠的那本小册子，翻开就是每个会员的练迹。</li>
+      <li><b>小程序头像</b>：用方形图标；平台要求正方形、≤2MB、建议 ≥144px，现图 1024px 可直接裁切上传。界面小图标建议用 48px 及以上。</li>
+      <li><b>Slogan 用法</b>：主推句放登录页、分享封面、简介；「你练的每一课，都记在小本本上。」适合会员端打卡页标题；「带练的事，一本全记。」适合教练端首页。</li>
+      <li><b>已同步</b>：小程序导航标题改为「教练小本本」，备案与隐私指引材料中的小程序名同步为「教练小本本」。</li>
+      <li><b>可再改</b>：想换 Slogan 主推、图标再调（更圆润 / 更简洁 / 换绿底），说一声即可。</li>
+    </ul>
+  </section>
+</div>
+</body>
+</html>

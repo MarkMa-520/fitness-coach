@@ -193,7 +193,7 @@
   line-height: 34rpx;
   padding: 0 10rpx;
   border-radius: 17rpx;
-  background: var(--color-primary);
+  background: #FF3B30;
   color: #fff;
   font-size: 20rpx;
   text-align: center;

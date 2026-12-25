@@ -1,0 +1,207 @@
+/* pages/phase-edit/phase-edit.wxss */
+.page-phase-edit {
+  min-height: 100vh;
+  background: #F5F6F8;
+  padding: 24rpx 32rpx 220rpx;
+  box-sizing: border-box;
+}
+
+.intro-card {
+  background: linear-gradient(135deg, #1A1F3C 0%, #0F3460 100%);
+  border-radius: 22rpx;
+  padding: 28rpx 30rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+  margin-bottom: 28rpx;
+}
+
+.intro-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.intro-desc {
+  font-size: 23rpx;
+  line-height: 1.6;
+  color: #AEB4C0;
+}
+
+.section {
+  margin-bottom: 28rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1A1A2E;
+  margin-bottom: 18rpx;
+}
+
+.form-card {
+  background: #FFFFFF;
+  border-radius: 22rpx;
+  padding: 4rpx 28rpx;
+  box-shadow: 0 2rpx 10rpx rgba(15, 23, 42, 0.04);
+}
+
+.form-item {
+  padding: 26rpx 0;
+  border-bottom: 2rpx solid #F1F3F6;
+}
+
+.form-item:last-child {
+  border-bottom: none;
+}
+
+.form-label {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1A1A2E;
+  margin-bottom: 14rpx;
+}
+
+.form-hint {
+  display: block;
+  font-size: 22rpx;
+  color: #98A2B3;
+  line-height: 1.5;
+  margin: -6rpx 0 14rpx;
+}
+
+.form-input {
+  width: 100%;
+  font-size: 28rpx;
+  color: #1A1A2E;
+  padding: 6rpx 0;
+}
+
+.form-textarea {
+  width: 100%;
+  min-height: 130rpx;
+  padding: 18rpx;
+  box-sizing: border-box;
+  background: #F7F8FA;
+  border-radius: 14rpx;
+  font-size: 27rpx;
+  line-height: 1.65;
+  color: #1A1A2E;
+}
+
+.form-textarea.large {
+  min-height: 220rpx;
+}
+
+.picker-value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 28rpx;
+  color: #1A1A2E;
+  padding: 8rpx 0;
+}
+
+.picker-value.placeholder {
+  color: #98A2B3;
+}
+
+.picker-arrow {
+  color: #98A2B3;
+  font-size: 34rpx;
+}
+
+.readonly-value {
+  font-size: 28rpx;
+  color: #1A1A2E;
+  padding: 8rpx 0;
+}
+
+.readonly-tip {
+  font-size: 22rpx;
+  color: #98A2B3;
+}
+
+.option-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.option-item {
+  padding: 12rpx 26rpx;
+  border-radius: 30rpx;
+  font-size: 25rpx;
+  color: #5A6B7C;
+  background: #F2F4F7;
+}
+
+.option-item.active {
+  background: #E6F9F0;
+  color: #00A868;
+  font-weight: 600;
+}
+
+.date-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.date-row picker {
+  flex: 1;
+}
+
+.date-box {
+  text-align: center;
+  padding: 18rpx 10rpx;
+  background: #F7F8FA;
+  border-radius: 14rpx;
+  font-size: 26rpx;
+  color: #1A1A2E;
+}
+
+.date-box.placeholder {
+  color: #98A2B3;
+}
+
+.date-sep {
+  font-size: 24rpx;
+  color: #98A2B3;
+}
+
+.week-tip {
+  margin-top: 14rpx;
+  font-size: 23rpx;
+  color: #00A868;
+  font-weight: 600;
+}
+
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 2rpx solid #EEF0F3;
+  z-index: 50;
+}
+
+.save-btn {
+  height: 88rpx;
+  line-height: 88rpx;
+  padding: 0;
+  border-radius: 44rpx;
+  background: #00C97B;
+  color: #FFFFFF;
+  font-size: 30rpx;
+  font-weight: 700;
+  text-align: center;
+}
+
+.save-btn:active {
+  opacity: 0.9;
+}

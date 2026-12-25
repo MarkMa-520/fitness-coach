@@ -91,6 +91,14 @@ function isCoach() {
 }
 
 /**
+ * 是否为平台管理员（仅管理员可见「教练管理」）
+ */
+function isAdmin() {
+  const user = getCurrentUser() || {}
+  return user.isAdmin === true || user.isAdmin === 'true'
+}
+
+/**
  * 退出登录
  */
 function logout() {
@@ -128,17 +136,32 @@ function ensureLogin() {
 /**
  * 获取微信用户信息
  */
+/**
+ * 尝试获取微信昵称/头像（仅用于首次注册时的默认资料）。
+ * 注意：wx.getUserProfile 在新版基础库/开发者工具中可能已不可用或直接报错，
+ * 它只是可选的锦上添花，绝不能阻断登录；任何失败都静默降级为 {}。
+ */
 function getWxUserInfo() {
-  return new Promise((resolve, reject) => {
-    wx.getUserProfile({
-      desc: '用于完善用户资料',
-      success(res) {
-        resolve(res.userInfo)
-      },
-      fail(err) {
-        reject(err)
-      }
-    })
+  return new Promise(resolve => {
+    let done = false
+    const finish = info => {
+      if (done) return
+      done = true
+      resolve(info || {})
+    }
+    // 个别基础库上该接口既不回调 success 也不回调 fail，兜底超时避免卡住登录
+    const timer = setTimeout(() => finish({}), 1500)
+    const settle = info => { clearTimeout(timer); finish(info) }
+    if (typeof wx.getUserProfile !== 'function') { clearTimeout(timer); return finish({}) }
+    try {
+      wx.getUserProfile({
+        desc: '用于完善用户资料',
+        success(res) { settle((res && res.userInfo) || {}) },
+        fail() { settle({}) }
+      })
+    } catch (err) {
+      settle({})
+    }
   })
 }
 
@@ -158,9 +181,18 @@ async function selectRole(wxUserInfo) {
       fail: reject
     })
   })
+  if (selected === ROLES.COACH) {
+    const identity = await api.login()
+    if (!identity.role) throw new Error('请回到首页点「我是教练」，填写邀请码或提交教练申请')
+    if (identity.role !== ROLES.COACH) throw new Error('当前微信已注册为会员账号，请使用教练本人微信')
+    const status = identity.status || 'active'
+    if (status === 'pending') throw new Error('教练申请正在等待管理员审核')
+    if (status === 'disabled') throw new Error('教练账号已停用，请联系管理员')
+    return saveLoginData(identity, wxUserInfo)
+  }
   const registered = await api.login({
     action: 'register',
-    role: selected,
+    role: ROLES.MEMBER,
     nickName: (wxUserInfo && wxUserInfo.nickName) || '微信用户',
     avatar: (wxUserInfo && wxUserInfo.avatarUrl) || ''
   })
@@ -171,46 +203,83 @@ async function loginAs(role) {
   if (role !== ROLES.COACH && role !== ROLES.MEMBER) throw new Error('请选择有效身份')
   const wxUserInfo = await getWxUserInfo()
   const identity = await api.login()
-  if (identity.role && identity.role !== role) throw new Error('当前微信已注册为其他身份，请使用对应账号登录')
-  const registered = identity.role === role ? identity : await api.login({
-    action: 'register', role,
-    nickName: wxUserInfo.nickName || '微信用户', avatar: wxUserInfo.avatarUrl || ''
-  })
+  if (identity.role && identity.role !== role) {
+    if (role === ROLES.COACH && identity.role === ROLES.MEMBER) {
+      throw new Error('当前微信已注册为会员账号，请使用教练本人微信申请')
+    }
+    throw new Error('当前微信已注册为其他身份，请使用对应账号登录')
+  }
+  if (role === ROLES.COACH) {
+    // 教练必须凭邀请码或管理员审核开通：新账号先走申请页，待审核账号去查看进度
+    if (!identity.role) return { needApply: true }
+    const status = identity.status || 'active'
+    if (status === 'pending') return { pending: true }
+    if (status === 'disabled') throw new Error('教练账号已停用，请联系管理员')
+    return saveLoginData(identity, wxUserInfo)
+  }
+  const registered = identity.role === ROLES.MEMBER
+    ? identity
+    : await api.login({
+      action: 'register',
+      role: ROLES.MEMBER,
+      nickName: (wxUserInfo && wxUserInfo.nickName) || '微信用户',
+      avatar: (wxUserInfo && wxUserInfo.avatarUrl) || ''
+    })
   return saveLoginData(registered, wxUserInfo)
 }
 
-function requireLogin() {
-  return new Promise((resolve, reject) => {
-    if (isLoggedIn()) {
-      resolve({ success: true, isNew: false })
-      return
+/**
+ * 静默同步云端身份（管理员标记、启用/停用状态）到本地缓存。
+ * 被停用或仍在待审核的教练会被清理本地登录态。
+ */
+async function refreshProfile() {
+  const wxUserInfo = getCurrentUser() || {}
+  const data = await api.login()
+  if (!data || !data.role) return data || null
+  if (data.role === ROLES.COACH) {
+    const status = data.status || 'active'
+    if (status === 'disabled' || status === 'pending') {
+      logout()
+      return data
     }
+  }
+  saveLoginData(data, wxUserInfo)
+  return data
+}
 
-    wx.getUserProfile({
-      desc: '用于完善个人资料',
-      success(res) {
-        const wxUserInfo = res.userInfo
-        api.login()
-          .then(async data => {
-            saveLoginData(data, wxUserInfo)
-            if (data.role !== ROLES.COACH && data.role !== ROLES.MEMBER) {
-              await selectRole(wxUserInfo)
-            }
-            const completed = await api.login()
-            saveLoginData(completed, wxUserInfo)
-            resolve(completed)
-          })
-          .catch(err => {
-            console.error('requireLogin: login failed', err)
-            reject(err)
-          })
-      },
-      fail(err) {
-        console.error('requireLogin: user denied', err)
-        reject(err)
-      }
-    })
+/**
+ * 提交教练申请（填写有效邀请码则直接开通，否则进入待审核）
+ */
+async function applyAsCoach(params = {}) {
+  const result = await api.applyCoach({
+    inviteCode: params.inviteCode || '',
+    nickName: String(params.nickName || '').trim() || '微信用户'
   })
+  const status = (result && result.status) || 'pending'
+  if (status === 'active') {
+    const identity = await api.login()
+    saveLoginData(identity, {})
+  }
+  return { success: true, status }
+}
+
+// 确保已登录：不再依赖 wx.getUserProfile，只走云会话 + profiles 身份
+async function requireLogin() {
+  if (isLoggedIn()) return { success: true, isNew: false }
+  const wxUserInfo = await getWxUserInfo()
+  let data = await api.login()
+  if (data.role === ROLES.COACH) {
+    const status = data.status || 'active'
+    if (status === 'disabled') throw new Error('教练账号已停用，请联系管理员')
+    if (status === 'pending') throw new Error('教练申请正在等待管理员审核')
+  }
+  if (data.role !== ROLES.COACH && data.role !== ROLES.MEMBER) {
+    data = await selectRole(wxUserInfo)
+  }
+  saveLoginData(data, wxUserInfo)
+  const completed = await api.login()
+  saveLoginData(completed, wxUserInfo)
+  return completed
 }
 
 module.exports = {
@@ -221,9 +290,12 @@ module.exports = {
   getOpenid,
   getRole,
   isCoach,
+  isAdmin,
   logout,
   ensureLogin,
   requireLogin,
   getWxUserInfo,
-  loginAs
+  loginAs,
+  applyAsCoach,
+  refreshProfile
 }

@@ -44,12 +44,12 @@
         <text class="stat-name">待处理</text>
       </view>
       <view class="stat-block">
-        <text class="stat-num">{{coachStats.activePlans}}</text>
-        <text class="stat-name">进行中计划</text>
+        <text class="stat-num">{{coachStats.activePhases}}</text>
+        <text class="stat-name">进行中方案</text>
       </view>
       <view class="stat-block">
-        <text class="stat-num">{{coachStats.draftPlans}}</text>
-        <text class="stat-name">草稿箱</text>
+        <text class="stat-num">{{coachStats.activePlans}}</text>
+        <text class="stat-name">进行中计划</text>
       </view>
     </view>
 
@@ -103,15 +103,21 @@
           <text class="menu-badge" wx:if="{{coachStats.pendingLogs > 0}}">{{coachStats.pendingLogs}}</text>
           <text class="menu-arrow">›</text>
         </view>
+        <view class="menu-item" data-action="phases" bindtap="onMenuTap">
+          <text class="menu-icon">🧭</text>
+          <text class="menu-label">阶段方案</text>
+          <text class="menu-hint">{{coachStats.activePhases}} 份进行中</text>
+          <text class="menu-arrow">›</text>
+        </view>
         <view class="menu-item" data-action="plans" bindtap="onMenuTap">
           <text class="menu-icon">📋</text>
-          <text class="menu-label">计划管理</text>
+          <text class="menu-label">日常训练计划</text>
           <text class="menu-hint">{{coachStats.activePlans}} 份进行中</text>
           <text class="menu-arrow">›</text>
         </view>
         <view class="menu-item" data-action="drafts" bindtap="onMenuTap">
           <text class="menu-icon">📝</text>
-          <text class="menu-label">计划草稿箱</text>
+          <text class="menu-label">日常计划草稿箱</text>
           <text class="menu-badge" wx:if="{{coachStats.draftPlans > 0}}">{{coachStats.draftPlans}}</text>
           <text class="menu-arrow">›</text>
         </view>
@@ -119,6 +125,13 @@
           <text class="menu-icon">💬</text>
           <text class="menu-label">意见反馈</text>
           <text class="menu-badge" wx:if="{{coachStats.pendingFeedback > 0}}">{{coachStats.pendingFeedback}}</text>
+          <text class="menu-arrow">›</text>
+        </view>
+        <view class="menu-item" data-action="coachAdmin" bindtap="onMenuTap" wx:if="{{isAdmin}}">
+          <text class="menu-icon">🛡️</text>
+          <text class="menu-label">教练管理</text>
+          <text class="menu-badge" wx:if="{{coachStats.pendingCoaches > 0}}">{{coachStats.pendingCoaches}}</text>
+          <text class="menu-hint" wx:else>审核 · 邀请码</text>
           <text class="menu-arrow">›</text>
         </view>
         <view class="menu-item" data-action="about" bindtap="onMenuTap">
@@ -140,7 +153,7 @@
           wx:if="{{recentLogs.length === 0}}"
           icon="🏃"
           title="还没有训练打卡"
-          description="从训练计划点「训练打卡」，记录会出现在这里"
+          description="到「训练数据」点「记一次训练」补记今天或之前的训练"
         />
         <view class="log-item" wx:for="{{recentLogs}}" wx:key="_id" bindtap="onLogTap">
           <view class="log-info">
@@ -162,6 +175,18 @@
           <view class="menu-item" data-action="logs" bindtap="onMenuTap">
             <text class="menu-icon">🏋️</text>
             <text class="menu-label">训练记录</text>
+            <text class="menu-badge" wx:if="{{memberUnread.logs > 0}}">{{memberUnread.logs}}</text>
+            <text class="menu-arrow">›</text>
+          </view>
+          <view class="menu-item" data-action="dietCheckin" bindtap="onMenuTap">
+            <text class="menu-icon">🥗</text>
+            <text class="menu-label">饮食打卡</text>
+            <text class="menu-badge" wx:if="{{memberUnread.diet > 0}}">{{memberUnread.diet}}</text>
+            <text class="menu-arrow">›</text>
+          </view>
+          <view class="menu-item" data-action="phases" bindtap="onMenuTap">
+            <text class="menu-icon">🧭</text>
+            <text class="menu-label">我的阶段方案</text>
             <text class="menu-arrow">›</text>
           </view>
           <view class="menu-item" data-action="plans" bindtap="onMenuTap">
@@ -172,6 +197,13 @@
           <view class="menu-item" data-action="bodyData" bindtap="onMenuTap">
             <text class="menu-icon">📈</text>
             <text class="menu-label">身体数据</text>
+            <text class="menu-badge" wx:if="{{memberUnread.assessment > 0}}">{{memberUnread.assessment}}</text>
+            <text class="menu-arrow">›</text>
+          </view>
+          <view class="menu-item" data-action="uploads" bindtap="onMenuTap">
+            <text class="menu-icon">▧</text>
+            <text class="menu-label">体测单</text>
+            <text class="menu-badge" wx:if="{{memberUnread.upload > 0}}">{{memberUnread.upload}}</text>
             <text class="menu-arrow">›</text>
           </view>
           <view class="menu-item" data-action="sleep" bindtap="onMenuTap">
@@ -182,6 +214,7 @@
           <view class="menu-item" data-action="feedback" bindtap="onMenuTap">
             <text class="menu-icon">💬</text>
             <text class="menu-label">意见反馈</text>
+            <text class="menu-badge" wx:if="{{memberUnread.feedback > 0}}">{{memberUnread.feedback}}</text>
             <text class="menu-arrow">›</text>
           </view>
           <view class="menu-item" data-action="about" bindtap="onMenuTap">
@@ -201,3 +234,5 @@
     </view>
   </view>
 </view>
+
+<privacy-popup />

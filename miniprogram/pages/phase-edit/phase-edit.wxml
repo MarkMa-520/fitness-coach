@@ -1,0 +1,123 @@
+<!-- pages/phase-edit/phase-edit.wxml -->
+<view class="page-phase-edit">
+  <loading visible="{{loading}}" fullscreen="{{true}}" />
+
+  <view class="intro-card">
+    <text class="intro-title">阶段方案</text>
+    <text class="intro-desc">写清整个阶段的大方向、实现预期和注意事项，和每天练什么的「日常计划」分开。发布后会员端同步可见。</text>
+  </view>
+
+  <view class="section">
+    <view class="section-title">基本信息</view>
+    <view class="form-card">
+      <view class="form-item">
+        <text class="form-label">方案名称</text>
+        <input
+          class="form-input"
+          placeholder="如：12周减脂增肌方案（每周4练）"
+          value="{{plan.name}}"
+          maxlength="40"
+          bindinput="onNameInput"
+        />
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">所属会员</text>
+        <block wx:if="{{isEdit}}">
+          <view class="readonly-value">{{memberName || '未指定会员'}}<text class="readonly-tip">（创建后不可更换）</text></view>
+        </block>
+        <picker
+          wx:else
+          mode="selector"
+          range="{{members}}"
+          range-key="name"
+          value="{{memberIndex < 0 ? 0 : memberIndex}}"
+          bindchange="onMemberChange"
+        >
+          <view class="picker-value {{memberName ? '' : 'placeholder'}}">
+            {{memberName || (members.length ? '请选择会员' : '暂无会员，请先新增会员')}}
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">阶段目标（选填）</text>
+        <view class="option-group">
+          <view
+            class="option-item {{item.active ? 'active' : ''}}"
+            wx:for="{{goalOptions}}"
+            wx:key="value"
+            data-value="{{item.value}}"
+            bindtap="onGoalTap"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">阶段周期（选填）</text>
+        <view class="date-row">
+          <picker mode="date" value="{{plan.startDate}}" bindchange="onStartDateChange">
+            <view class="date-box {{plan.startDate ? '' : 'placeholder'}}">{{plan.startDate || '开始日期'}}</view>
+          </picker>
+          <text class="date-sep">至</text>
+          <picker mode="date" value="{{plan.endDate}}" start="{{plan.startDate}}" bindchange="onEndDateChange">
+            <view class="date-box {{plan.endDate ? '' : 'placeholder'}}">{{plan.endDate || '结束日期'}}</view>
+          </picker>
+        </view>
+        <view class="week-tip" wx:if="{{weekText}}">🗓 {{weekText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">方案内容</view>
+    <view class="form-card">
+      <view class="form-item">
+        <text class="form-label">实现预期</text>
+        <text class="form-hint">这个阶段结束时希望达到什么成果，会员端也会看到</text>
+        <textarea
+          class="form-textarea"
+          placeholder="如：体重 -4kg，体脂率 -5%，能完成 3 组标准深蹲 / 俯卧撑…"
+          value="{{plan.expectation}}"
+          maxlength="500"
+          auto-height
+          data-field="expectation"
+          bindinput="onFieldInput"
+        />
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">注意事项</text>
+        <text class="form-hint">训练频率、饮食配合、伤病与安全提醒等</text>
+        <textarea
+          class="form-textarea"
+          placeholder="如：每周训练 4 次；膝盖不适立即停；经期减量；每天步数 8000…"
+          value="{{plan.precautions}}"
+          maxlength="500"
+          auto-height
+          data-field="precautions"
+          bindinput="onFieldInput"
+        />
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">阶段整体安排（选填）</text>
+        <text class="form-hint">整个阶段的大方案：分几个小阶段、每周怎么练、进阶与减载安排</text>
+        <textarea
+          class="form-textarea large"
+          placeholder="如：第1-4周适应期打基础；第5-8周进步期加容量；第9-12周提高期分化训练…"
+          value="{{plan.description}}"
+          maxlength="5000"
+          auto-height
+          data-field="description"
+          bindinput="onFieldInput"
+        />
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <view class="btn btn-primary btn-block save-btn" bindtap="onSave">{{saving ? '保存中...' : (isEdit ? '保存阶段方案' : '保存到草稿箱')}}</view>
+  </view>
+</view>

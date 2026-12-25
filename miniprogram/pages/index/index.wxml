@@ -11,7 +11,7 @@
         </view>
       </view>
       <view class="hero-user" wx:else>
-        <view class="hero-user-info"><text class="greeting-text">健身教练助手</text><text class="greeting-date">训练有计划，反馈有回应</text></view>
+        <view class="hero-user-info"><text class="greeting-text">教练小本本</text><text class="greeting-date">好记性，不如小本本</text></view>
       </view>
     </view>
   </view>
@@ -19,7 +19,7 @@
   <view class="role-section" wx:if="{{!isLoggedIn}}">
     <view class="section-heading"><text>选择你的身份</text><text class="section-subtitle">登录后进入对应工作台</text></view>
     <view class="role-card coach" bindtap="chooseRole" data-role="coach">
-      <view class="role-top"><view class="role-icon">教</view><view class="role-copy"><text class="role-title">我是教练</text><text class="role-subtitle">带教负责人</text></view><text class="role-arrow">›</text></view>
+      <view class="role-top"><view class="role-icon">教</view><view class="role-copy"><text class="role-title">我是教练</text><text class="role-subtitle">教练入驻 · 邀请码/审核</text></view><text class="role-arrow">›</text></view>
       <view class="role-desc">管理会员 · 编排计划 · 查看体测 · 饮食监督 · 训练点评</view>
     </view>
     <view class="role-card member" bindtap="chooseRole" data-role="member">
@@ -40,7 +40,7 @@
     </view>
     <view class="coach-actions">
       <view class="coach-action" bindtap="openTask" data-type="members"><text class="coach-action-icon">👥</text><text class="coach-action-title">会员管理</text><text class="coach-action-desc">{{dashboard.memberCount || 0}} 名会员</text></view>
-      <view class="coach-action" bindtap="onCreatePlan"><text class="coach-action-icon">📋</text><text class="coach-action-title">创建计划</text><text class="coach-action-desc">先选会员再编排</text></view>
+      <view class="coach-action" bindtap="onCreatePlan"><text class="coach-action-icon">📋</text><text class="coach-action-title">制定计划</text><text class="coach-action-desc">阶段方案 / 日常计划</text></view>
     </view>
   </view>
 
@@ -56,6 +56,19 @@
       <view class="today-title">{{dashboard.plan ? dashboard.plan.name : '暂时没有训练计划'}}</view>
       <view class="today-desc">{{dashboard.plan ? '查看动作、组数与休息时间' : '可以先查看动作库，或等待教练发布'}}</view>
       <view class="today-button">{{dashboard.plan ? '开始今日训练' : '查看计划'}} ›</view>
+    </view>
+    <view class="phase-card {{dashboard.phase ? '' : 'empty'}}" bindtap="onPhaseTap">
+      <view class="feedback-heading">
+        <text>🧭 本阶段方案</text>
+        <text class="feedback-more">{{dashboard.phase ? '查看完整方案 ›' : '去看看 ›'}}</text>
+      </view>
+      <block wx:if="{{dashboard.phase}}">
+        <text class="phase-card-name">{{dashboard.phase.name}}</text>
+        <text class="phase-card-period" wx:if="{{phasePeriodText}}">🗓 {{phasePeriodText}}</text>
+        <text class="phase-card-line" wx:if="{{dashboard.phase.expectation}}">实现预期：{{dashboard.phase.expectation}}</text>
+        <text class="phase-card-line warn" wx:if="{{dashboard.phase.precautions}}">注意事项：{{dashboard.phase.precautions}}</text>
+      </block>
+      <text class="phase-card-empty" wx:else>教练发布阶段方案后，这里会显示整个阶段的目标、实现预期和注意事项。</text>
     </view>
     <view class="sleep-card" bindtap="onSleepTap">
       <view class="sleep-heading">
@@ -92,3 +105,5 @@
   </view>
   <loading visible="{{loading}}" text="加载中..." />
 </view>
+
+<privacy-popup />

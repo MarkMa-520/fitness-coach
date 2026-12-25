@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>教练小本本 · 隐私引导弹窗样式预览</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #eceef2;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #1a1a2e;
+    padding: 28px 20px 44px;
+  }
+  .stage { display: flex; gap: 36px; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
+  .phone {
+    position: relative; width: 375px; height: 720px; border-radius: 34px; overflow: hidden;
+    background: #f5f6f8; box-shadow: 0 24px 60px rgba(20, 22, 40, .22), 0 0 0 8px #14162a;
+  }
+  /* —— 背后被遮罩盖住的页面示意（真实小程序里是任意页面） —— */
+  .nav { height: 64px; background: #1a1a2e; color: #fff; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12px; font-size: 16px; font-weight: 600; }
+  .ghost-page { padding: 16px; }
+  .ghost-card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+  .ghost-line { height: 10px; border-radius: 5px; background: #e9ecf2; margin-bottom: 8px; }
+  .ghost-line.w60 { width: 60%; } .ghost-line.w85 { width: 85%; } .ghost-line.w40 { width: 40%; height: 14px; background: #dfe3ea; }
+  .ghost-btn { margin-top: 6px; height: 42px; border-radius: 21px; background: #d6f7e8; }
+
+  /* —— 遮罩与底部弹层：与 components/privacy-popup/privacy-popup.wxss 一致（1rpx = 0.5px） —— */
+  .pp-mask { position: absolute; inset: 0; background: rgba(15, 15, 25, .58); }
+  .pp-sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; background: #fff;
+    border-radius: 18px 18px 0 0; padding: 22px 20px 16px;
+  }
+  .pp-head { display: flex; align-items: center; }
+  .pp-logo { flex: none; width: 44px; height: 44px; border-radius: 12px; background: #1a1a2e; position: relative; margin-right: 12px; }
+  .pp-logo-ring { position: absolute; left: 50%; top: 13px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; border: 3px solid #00d97e; }
+  .pp-logo-line { position: absolute; left: 50%; top: 33px; width: 16px; height: 3px; margin-left: -8px; border-radius: 2px; background: #00d97e; }
+  .pp-head-text { display: flex; flex-direction: column; min-width: 0; }
+  .pp-title { font-size: 18px; font-weight: 700; color: #1a1a2e; line-height: 1.3; }
+  .pp-sub { margin-top: 3px; font-size: 11px; color: #8a8f9c; }
+  .pp-body { margin-top: 15px; }
+  .pp-lead { display: block; font-size: 13px; line-height: 1.7; color: #4b5563; }
+  .pp-list { margin-top: 12px; padding: 4px 12px; background: #f7f8fa; border-radius: 10px; }
+  .pp-item { display: flex; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid #eef0f4; }
+  .pp-item:last-child { border-bottom: none; }
+  .pp-key { flex: none; width: 76px; font-size: 12px; font-weight: 600; color: #1a1a2e; line-height: 1.6; }
+  .pp-val { flex: 1; font-size: 12px; color: #6b7280; line-height: 1.6; }
+  .pp-contract { margin-top: 11px; padding: 4px 0; }
+  .pp-contract-text { font-size: 12.5px; color: #008f5a; text-decoration: underline; text-underline-offset: 3px; }
+  .pp-actions { display: flex; align-items: center; margin-top: 15px; }
+  .pp-btn { margin: 0; padding: 0; height: 46px; line-height: 46px; border-radius: 23px; font-size: 15px; font-weight: 600; border: none; text-align: center; }
+  .pp-btn-ghost { flex: none; width: 108px; margin-right: 10px; background: #f2f3f6; color: #4b5563; }
+  .pp-btn-primary { flex: 1; background: #00d97e; color: #10241b; font-weight: 700; letter-spacing: .5px; }
+  .pp-tip { display: block; margin-top: 10px; text-align: center; font-size: 11px; color: #9ca3af; }
+
+  /* —— 右侧说明 —— */
+  .notes { width: 360px; max-width: 100%; padding-top: 6px; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .brand-badge { width: 34px; height: 34px; border-radius: 9px; background: #1a1a2e; position: relative; }
+  .brand-badge::before { content: ""; position: absolute; left: 50%; top: 9px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; border: 2.5px solid #00d97e; }
+  .brand-badge::after { content: ""; position: absolute; left: 50%; top: 26px; width: 12px; height: 2.5px; margin-left: -6px; border-radius: 2px; background: #00d97e; }
+  .brand h1 { margin: 0; font-size: 20px; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: #7b8190; }
+  .notes h2 { font-size: 14px; margin: 18px 0 8px; }
+  .notes ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.75; color: #4b5563; }
+  .notes code { background: #e6e9f0; padding: 1px 5px; border-radius: 4px; font-size: 12px; color: #1a1a2e; }
+  .swatches { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .sw { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #4b5563; background: #fff; border-radius: 8px; padding: 5px 8px; }
+  .sw i { width: 16px; height: 16px; border-radius: 4px; display: inline-block; }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="phone">
+      <div class="nav">教练小本本</div>
+      <div class="ghost-page">
+        <div class="ghost-card"><div class="ghost-line w40"></div><div class="ghost-line w85"></div><div class="ghost-line w60"></div></div>
+        <div class="ghost-card"><div class="ghost-line w40"></div><div class="ghost-line w85"></div><div class="ghost-line w60"></div></div>
+      </div>
+
+      <div class="pp-mask"></div>
+      <div class="pp-sheet">
+        <div class="pp-head">
+          <div class="pp-logo"><div class="pp-logo-ring"></div><div class="pp-logo-line"></div></div>
+          <div class="pp-head-text">
+            <span class="pp-title">同意隐私保护指引</span>
+            <span class="pp-sub">教练小本本 · 只用于训练记录与点评</span>
+          </div>
+        </div>
+        <div class="pp-body">
+          <span class="pp-lead">为了给你提供训练计划、体测与饮食点评服务，在你使用对应功能时，我们会申请：</span>
+          <div class="pp-list">
+            <div class="pp-item"><span class="pp-key">头像与昵称</span><span class="pp-val">展示你的身份，方便教练与会员相互识别</span></div>
+            <div class="pp-item"><span class="pp-key">照片与视频</span><span class="pp-val">上传体测单、饮食打卡照片，设置头像</span></div>
+            <div class="pp-item"><span class="pp-key">摄像头</span><span class="pp-val">拍摄体测单与饮食打卡照片</span></div>
+            <div class="pp-item"><span class="pp-key">剪切板</span><span class="pp-val">复制教练联系方式或会员绑定码</span></div>
+          </div>
+          <div class="pp-contract"><span class="pp-contract-text">查看完整《教练小本本小程序隐私保护指引》</span></div>
+        </div>
+        <div class="pp-actions">
+          <div class="pp-btn pp-btn-ghost">暂不同意</div>
+          <div class="pp-btn pp-btn-primary">同意并继续</div>
+        </div>
+        <span class="pp-tip">不同意不影响浏览，但无法使用拍照、选图、复制等功能</span>
+      </div>
+    </div>
+
+    <div class="notes">
+      <div class="brand">
+        <div class="brand-badge"></div>
+        <div>
+          <h1>隐私授权引导弹窗</h1>
+          <p>按钮写法与小程达实现一致 · 1rpx = 0.5px 等比示意</p>
+        </div>
+      </div>
+
+      <h2>何时出现</h2>
+      <ul>
+        <li>首次点「选择图片 / 拍照」上传体测单或饮食打卡</li>
+        <li>首次点头像换头像（chooseAvatar）</li>
+        <li>首次点复制绑定码、教练微信号或手机号</li>
+        <li>首次用微信身份登录（获取昵称、头像）</li>
+      </ul>
+
+      <h2>交互</h2>
+      <ul>
+        <li><b>同意并继续</b>：绿色主按钮，微信只认按钮上的 <code>open-type="agreePrivacyAuthorization"</code>；点完后刚才被拦下的动作自动继续（如直接弹出选图）。</li>
+        <li><b>暂不同意</b>：灰色次按钮，本次动作取消，页面照常浏览；10 秒内再次触发不会重复骚扰。</li>
+        <li><b>查看完整指引</b>：调 <code>wx.openPrivacyContract</code> 打开微信官方承载的协议页。</li>
+        <li>点遮罩不关闭，避免误触被当成拒绝。</li>
+      </ul>
+
+      <h2>配色（沿用小程序现有色板）</h2>
+      <div class="swatches">
+        <span class="sw"><i style="background:#1a1a2e"></i>#1A1A2E 墨蓝</span>
+        <span class="sw"><i style="background:#00d97e"></i>#00D97E 荧光绿</span>
+        <span class="sw"><i style="background:#f7f8fa;border:1px solid #e5e7ee"></i>#F7F8FA 信息底</span>
+        <span class="sw"><i style="background:#008f5a"></i>#008F5A 链接绿</span>
+        <span class="sw"><i style="background:#4b5563"></i>#4B5563 正文</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

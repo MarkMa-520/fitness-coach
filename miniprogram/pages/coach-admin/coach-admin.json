@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "教练管理",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "empty-state": "/components/empty-state/empty-state",
+    "loading": "/components/loading/loading",
+    "privacy-popup": "/components/privacy-popup/privacy-popup"
+  }
+}

@@ -1,5 +1,7 @@
 {
   "navigationBarTitleText": "训练数据",
   "enablePullDownRefresh": true,
-  "usingComponents": {}
+  "usingComponents": {
+    "privacy-popup": "/components/privacy-popup/privacy-popup"
+  }
 }

@@ -1,6 +1,7 @@
 // pages/feedback/feedback.js
 const { api } = require('../../utils/cloud')
 const { isLoggedIn, isCoach } = require('../../utils/auth')
+const { markFeedbackRead } = require('../../utils/notify')
 const { SUPPORT_CONTACT } = require('../../utils/constants')
 
 function pad(n) { return n < 10 ? '0' + n : '' + n }
@@ -23,6 +24,11 @@ Page({
     loading: true,
     list: [],
     pendingCount: 0,
+    replyOpen: false,
+    replyId: '',
+    replyTarget: '',
+    replyContent: '',
+    replySaving: false,
     contactInfo: SUPPORT_CONTACT,
     hasWechat: !!SUPPORT_CONTACT.wechatId,
     hasPhone: !!SUPPORT_CONTACT.phone
@@ -45,12 +51,16 @@ Page({
     this.setData({ loading: true })
     try {
       const rows = await api.feedback({ action: 'list' })
+      // 会员打开本页即视为看过教练回复，清掉对应未读红点
+      if (!isCoach()) markFeedbackRead(rows || [])
       const list = (rows || []).map(item => ({
         ...item,
         timeText: formatTime(item.createdAt || item.created_at || ''),
         resolved: item.status === 'resolved',
         statusText: item.status === 'resolved' ? '已处理' : '待处理',
-        roleText: item.role === 'coach' ? '教练' : '会员'
+        roleText: item.role === 'coach' ? '教练' : '会员',
+        replyText: String(item.reply || '').trim(),
+        replyTimeText: formatTime(item.repliedAt || '')
       }))
       this.setData({
         list,
@@ -129,23 +139,75 @@ Page({
     })
   },
 
+  noop() {},
+
+  onOpenReply(e) {
+    const { id } = e.currentTarget.dataset
+    const item = (this.data.list || []).find(it => it._id === id)
+    if (!item) return
+    this.setData({
+      replyOpen: true,
+      replyId: id,
+      replyTarget: item.content || '',
+      replyContent: item.replyText || ''
+    })
+  },
+
+  onCloseReply() {
+    if (this.data.replySaving) return
+    this.setData({ replyOpen: false })
+  },
+
+  onReplyInput(e) {
+    this.setData({ replyContent: e.detail.value })
+  },
+
+  async onReplySubmit() {
+    if (this.data.replySaving) return
+    const reply = String(this.data.replyContent || '').trim()
+    if (!reply) {
+      wx.showToast({ title: '请先填写回复内容', icon: 'none' })
+      return
+    }
+    this.setData({ replySaving: true })
+    wx.showLoading({ title: '发送中...', mask: true })
+    try {
+      await api.feedback({ action: 'reply', id: this.data.replyId, reply })
+      await this.loadList()
+      wx.hideLoading()
+      this.setData({ replyOpen: false, replyId: '', replyTarget: '', replyContent: '', replySaving: false })
+      wx.showToast({ title: '回复已发送', icon: 'success' })
+    } catch (err) {
+      wx.hideLoading()
+      this.setData({ replySaving: false })
+      wx.showToast({ title: (err && err.message) || '回复失败，请重试', icon: 'none', duration: 3000 })
+    }
+  },
+
   onToggleStatus(e) {
-    const { id, resolved } = e.currentTarget.dataset
+    const { id } = e.currentTarget.dataset
+    // data-* 有时会以字符串传回，这里统一转成布尔值，避免 "false" 被当成 true
+    const resolved = e.currentTarget.dataset.resolved === true || e.currentTarget.dataset.resolved === 'true'
     const next = resolved ? 'open' : 'resolved'
     wx.showModal({
       title: next === 'resolved' ? '标记为已处理' : '重新打开这条反馈',
       content: next === 'resolved' ? '标记后状态变为「已处理」，提交人也能看到。' : '重新打开后状态回到「待处理」。',
-      confirmText: next === 'resolved' ? '标记已处理' : '重新打开',
+      // confirmText 最多 4 个字符，超过会导致弹窗直接不显示
+      confirmText: next === 'resolved' ? '确认处理' : '重新打开',
       success: async (res) => {
         if (!res.confirm) return
+        wx.showLoading({ title: '提交中...', mask: true })
         try {
           await api.feedback({ action: 'resolve', id, status: next })
           await this.loadList()
+          wx.hideLoading()
           wx.showToast({ title: next === 'resolved' ? '已标记处理' : '已重新打开', icon: 'success' })
         } catch (err) {
+          wx.hideLoading()
           wx.showToast({ title: (err && err.message) || '操作失败', icon: 'none' })
         }
-      }
+      },
+      fail: () => wx.showToast({ title: '操作未完成，请重试', icon: 'none' })
     })
   }
 })

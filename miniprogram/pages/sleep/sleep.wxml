@@ -16,7 +16,14 @@
   </view>
 
   <view class="form-card">
-    <view class="card-title">记录昨晚睡眠</view>
+    <view class="card-title">记录睡眠</view>
+    <view class="log-date-row">
+      <text class="log-date-label">睡眠日期</text>
+      <picker mode="date" value="{{logDate}}" end="{{today}}" bindchange="onLogDateChange">
+        <view class="log-date-value">{{logDateText}} ▾</view>
+      </picker>
+    </view>
+    <view class="log-date-hint">今天或之前任何一晚都能补记；选到已有记录的日期会载入当晚内容，修改后保存即可。</view>
 
     <view class="time-row">
       <view class="time-block">
@@ -72,10 +79,18 @@
     <button class="submit-btn" loading="{{saving}}" disabled="{{saving}}" bindtap="submit">保存睡眠记录</button>
   </view>
 
-  <view class="list-title">最近睡眠</view>
+  <view class="list-title">历史睡眠（点记录可载入修改）</view>
+  <view class="timeline-bar">
+    <picker mode="date" value="{{filterDate || today}}" end="{{today}}" bindchange="onFilterDateChange">
+      <view class="timeline-picker {{filterDate ? 'active' : ''}}">{{filterDate ? filterDate : '按日期回看'}} ▾</view>
+    </picker>
+    <text class="timeline-count">{{filteredRecords.length}} 条{{filterDate ? ' · 当天' : ' · 全部'}}</text>
+    <view class="timeline-clear" wx:if="{{filterDate}}" bindtap="clearFilterDate">全部</view>
+  </view>
   <view class="empty" wx:if="{{!loading && records.length === 0}}">还没有记录，从昨晚开始记一笔吧。</view>
+  <view class="empty" wx:if="{{!loading && records.length > 0 && filteredRecords.length === 0}}">这一天没有睡眠记录。</view>
 
-  <view class="record" wx:for="{{records}}" wx:key="_id">
+  <view class="record" wx:for="{{filteredRecords}}" wx:key="_id" data-id="{{item._id}}" bindtap="onRecordTap">
     <view class="record-head">
       <view class="record-time">
         <text class="record-duration">{{item.durationText}}</text>
@@ -87,7 +102,7 @@
     </view>
     <view class="record-foot">
       <text class="record-date">{{item.date}}</text>
-      <text class="delete-btn" data-id="{{item._id}}" bindtap="onDeleteRecord">删除</text>
+      <text class="delete-btn" data-id="{{item._id}}" catchtap="onDeleteRecord">删除</text>
     </view>
     <view class="record-note" wx:if="{{item.note}}">{{item.note}}</view>
   </view>

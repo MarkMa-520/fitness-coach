@@ -32,8 +32,8 @@
     <empty-state
       wx:if="{{plans.length === 0 && isCoach && activeTab === 'draft'}}"
       icon="📝"
-      title="草稿箱为空"
-      description="创建并保存的计划先进入草稿箱，审核发布后会员端才显示进行中"
+      title="日常计划草稿为空"
+      description="这里只放每天练什么（动作、组数、时长）。创建并保存的日常计划先进入草稿箱，发布后会员端才显示进行中；整个阶段的大方向请到「阶段方案」制定"
       actionText="创建计划"
       bind:action="onCreatePlan"
     />
@@ -41,8 +41,8 @@
     <empty-state
       wx:elif="{{plans.length === 0 && isCoach}}"
       icon="📋"
-      title="暂无计划"
-      description="{{activeTab === 'active' ? '在草稿箱审核发布后显示在这里；会员完成打卡后自动移入已完成' : '会员完成训练打卡，或计划被新计划替换归档后会显示在这里'}}"
+      title="暂无日常计划"
+      description="{{activeTab === 'active' ? '在草稿箱发布后显示在这里；会员完成打卡后自动移入已完成' : '会员完成训练打卡，或计划被新计划替换归档后会显示在这里'}}"
     />
 
     <empty-state

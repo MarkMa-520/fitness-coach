@@ -15,7 +15,7 @@
     </view>
     <view class="field-row">
       <text class="label">日期</text>
-      <picker mode="date" value="{{date}}" end="{{date}}" bindchange="onDateChange">
+      <picker mode="date" value="{{date}}" end="{{today}}" bindchange="onDateChange">
         <view class="selector">{{date}} ▾</view>
       </picker>
     </view>
@@ -35,9 +35,17 @@
     <button class="submit" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submit">完成打卡</button>
   </view>
 
-  <view class="list-title">最近饮食</view>
+  <view class="list-title">历史饮食</view>
+  <view class="timeline-bar">
+    <picker mode="date" value="{{filterDate || today}}" end="{{today}}" bindchange="onFilterDateChange">
+      <view class="timeline-picker {{filterDate ? 'active' : ''}}">{{filterDate ? filterDate : '按日期回看'}} ▾</view>
+    </picker>
+    <text class="timeline-count">{{filteredRecords.length}} 条{{filterDate ? ' · 当天' : ' · 全部'}}</text>
+    <view class="timeline-clear" wx:if="{{filterDate}}" bindtap="clearFilterDate">全部</view>
+  </view>
   <view class="empty" wx:if="{{records.length === 0}}">还没有记录，从今天这一餐开始。</view>
-  <view class="record" wx:for="{{records}}" wx:key="_id">
+  <view class="empty" wx:if="{{records.length > 0 && filteredRecords.length === 0}}">这一天没有饮食打卡。</view>
+  <view class="record" wx:for="{{filteredRecords}}" wx:key="_id">
     <view class="record-head">
       <text class="meal">{{item.meal}}</text>
       <view class="head-right">
@@ -51,3 +59,5 @@
     <view class="pending" wx:else>已发送，等待教练查看</view>
   </view>
 </view>
+
+<privacy-popup />

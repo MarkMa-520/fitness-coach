@@ -242,7 +242,7 @@
   color: var(--color-text-light);
 }
 
-.coach-actions { display: flex; align-items: center; gap: 12rpx; }
+.coach-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12rpx; }
 .member-upload { flex-shrink: 0; padding: 10rpx 16rpx; border: 1rpx solid #00C97B; color: #00A868; border-radius: 10rpx; font-size: 22rpx; }
 
 .member-arrow {

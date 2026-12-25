@@ -7,7 +7,8 @@
         <text class="overview-title">会员管理</text>
         <view class="coach-actions">
           <view class="sync-btn" bindtap="onInboxTap">体测收件箱</view>
-          <view class="sync-btn" bindtap="onDraftPlansTap">计划草稿箱</view>
+          <view class="sync-btn" bindtap="onPhasesTap">阶段方案</view>
+          <view class="sync-btn" bindtap="onDraftPlansTap">日常计划草稿</view>
           <view class="sync-btn" bindtap="onAddMemberTap">新增会员/绑定码</view>
           <view class="sync-btn" bindtap="onImportTap">旧数据导入</view>
         </view>
@@ -108,3 +109,5 @@
     </view>
   </view>
 </view>
+
+<privacy-popup />

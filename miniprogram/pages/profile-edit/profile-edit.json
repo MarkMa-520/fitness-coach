@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "编辑资料",
-  "usingComponents": {}
+  "usingComponents": {
+    "privacy-popup": "/components/privacy-popup/privacy-popup"
+  }
 }

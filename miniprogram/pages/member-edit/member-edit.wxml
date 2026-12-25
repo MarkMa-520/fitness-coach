@@ -14,3 +14,5 @@
   </view>
   <button class="save" loading="{{saving}}" bindtap="save">保存会员</button>
 </view>
+
+<privacy-popup />

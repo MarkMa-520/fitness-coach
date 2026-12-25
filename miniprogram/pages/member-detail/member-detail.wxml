@@ -55,8 +55,11 @@
         </text>
       </view>
       <view class="detail-actions">
-        <view class="detail-btn" bindtap="onCreatePlan">为该会员创建计划</view>
-        <view class="detail-btn" bindtap="onEnterAssessment">录入体测数据</view>
+        <view class="detail-btn phase" bindtap="onCreatePhase">🧭 制定阶段方案</view>
+        <view class="detail-btn" bindtap="onCreatePlan">📋 编排日常计划</view>
+      </view>
+      <view class="detail-actions tight">
+        <view class="detail-btn ghost" bindtap="onEnterAssessment">录入体测数据</view>
       </view>
     </view>
 
@@ -184,3 +187,5 @@
     </view>
   </block>
 </view>
+
+<privacy-popup />

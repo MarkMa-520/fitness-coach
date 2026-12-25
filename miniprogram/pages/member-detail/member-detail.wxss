@@ -476,3 +476,18 @@
   color: #999;
   font-size: 25rpx;
 }
+
+/* 阶段方案 / 日常计划入口区分 */
+.detail-btn.phase {
+  background: #007A4D;
+}
+
+.detail-btn.ghost {
+  background: #F5F6F8;
+  color: #1A1A2E;
+  border: 2rpx solid #E5E7EB;
+}
+
+.detail-actions.tight {
+  margin-top: 14rpx;
+}

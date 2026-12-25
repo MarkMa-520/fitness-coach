@@ -1,5 +1,6 @@
 const { api } = require('../../utils/cloud')
 const { requireLogin, isCoach } = require('../../utils/auth')
+const { markReviewsRead } = require('../../utils/notify')
 
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 
@@ -30,6 +31,8 @@ Page({
     stats: { totalWorkouts: 0, totalLogs: 0, totalDuration: 0, totalCalories: 0, streakDays: 0, todayCount: 0, weekCount: 0 },
     week: [],
     records: [],
+    filteredRecords: [],
+    today: '',
     planId: '',
     planName: '',
     workoutName: '',
@@ -40,20 +43,27 @@ Page({
     saving: false,
     coachMode: false,
     reviewId: '',
-    reviewNote: ''
+    reviewNote: '',
+    // 「记一次训练」底部弹层
+    sheetVisible: false,
+    logDate: '',
+    logDateText: '',
+    filterDate: ''
   },
 
   onLoad(options = {}) {
     const planName = options.name ? decodeURIComponent(options.name) : ''
     const planDuration = options.duration ? String(decodeURIComponent(options.duration)) : ''
-    const prefill = {}
-    if (options.planId) prefill.planId = decodeURIComponent(options.planId)
+    const init = { today: todayStr(), sheetVisible: !!options.planId }
+    if (options.planId) init.planId = decodeURIComponent(options.planId)
     if (planName) {
-      prefill.planName = planName
-      prefill.workoutName = planName
+      init.planName = planName
+      init.workoutName = planName
     }
-    if (planDuration) prefill.duration = planDuration
-    if (Object.keys(prefill).length) this.setData(prefill)
+    if (planDuration) init.duration = planDuration
+    init.logDate = init.today
+    init.logDateText = formatDateWithWeekday(init.today)
+    this.setData(init)
     this.init()
   },
 
@@ -81,17 +91,35 @@ Page({
   },
 
   async loadRecords() {
-    const records = await api.saveLog({ action: this.data.coachMode ? 'listCoach' : 'list', limit: 100 }).catch(() => [])
+    const records = await api.saveLog({ action: this.data.coachMode ? 'listCoach' : 'list', limit: 365 }).catch(() => [])
+    // 会员查看训练记录时，把已有教练点评记为已读
+    if (!this.data.coachMode) markReviewsRead('log', records || [])
+    const list = (records || []).map(item => ({
+      ...item,
+      dateText: formatDateWithWeekday(item.date),
+      durationText: item.duration ? `${item.duration}分钟` : '已完成动作',
+      nameText: item.workoutName || '训练打卡',
+      ratingText: ratingText(item.rating),
+      rating: Number(item.rating) || 0
+    }))
+    const filterDate = this.data.filterDate
     this.setData({
-      records: (records || []).map(item => ({
-        ...item,
-        dateText: formatDateWithWeekday(item.date),
-        durationText: item.duration ? `${item.duration}分钟` : '已完成动作',
-        nameText: item.workoutName || '训练打卡',
-        ratingText: ratingText(item.rating),
-        rating: Number(item.rating) || 0
-      }))
+      records: list,
+      filteredRecords: filterDate ? list.filter(item => item.date === filterDate) : list
     })
+  },
+
+  onFilterDateChange(e) {
+    const value = String(e.detail.value || '')
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return
+    this.setData({
+      filterDate: value,
+      filteredRecords: this.data.records.filter(item => item.date === value)
+    })
+  },
+
+  clearFilterDate() {
+    this.setData({ filterDate: '', filteredRecords: this.data.records })
   },
 
   onNameInput(e) { this.setData({ workoutName: e.detail.value }) },
@@ -101,16 +129,39 @@ Page({
     this.setData({ rating: Number(e.currentTarget.dataset.score) })
   },
 
+  // 「记一次训练」弹层：默认记今天，可选之前的日期补记
+  openLogSheet() {
+    if (this.data.coachMode) return
+    this.setData({
+      sheetVisible: true,
+      logDate: this.data.logDate || todayStr(),
+      logDateText: formatDateWithWeekday(this.data.logDate || todayStr())
+    })
+  },
+  closeLogSheet() {
+    this.setData({ sheetVisible: false })
+  },
+  noop() {},
+  onDateChange(e) {
+    const value = String(e.detail.value || '')
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return
+    if (value > todayStr()) return wx.showToast({ title: '不能记未来的训练', icon: 'none' })
+    this.setData({ logDate: value, logDateText: formatDateWithWeekday(value) })
+  },
+
   async saveWorkout() {
     if (this.data.saving) return
     const duration = Number(this.data.duration)
     if (!duration || duration > 600) return wx.showToast({ title: '请填写1到600分钟的时长', icon: 'none' })
     if (!this.data.rating) return wx.showToast({ title: '请给本次训练打 1~10 分', icon: 'none' })
+    const logDate = this.data.planId ? todayStr() : (this.data.logDate || todayStr())
+    if (logDate > todayStr()) return wx.showToast({ title: '训练日期不能晚于今天', icon: 'none' })
     this.setData({ saving: true })
     wx.showLoading({ title: '保存中', mask: true })
     try {
       await api.saveLog({
         action: 'saveWorkout',
+        date: logDate,
         planId: this.data.planId || undefined,
         workoutName: this.data.workoutName || this.data.planName || '自主训练',
         duration,
@@ -118,9 +169,17 @@ Page({
         rating: this.data.rating
       })
       wx.hideLoading()
-      this.setData({ workoutName: this.data.planName || '', duration: '', feedback: '', rating: 0 })
+      this.setData({
+        workoutName: this.data.planId ? (this.data.planName || '') : '',
+        duration: '',
+        feedback: '',
+        rating: 0,
+        sheetVisible: false,
+        logDate: todayStr(),
+        logDateText: formatDateWithWeekday(todayStr())
+      })
       await Promise.all([this.loadStats(), this.loadRecords()])
-      wx.showToast({ title: '打卡已提交给教练', icon: 'success' })
+      wx.showToast({ title: '训练已记录，教练可点评', icon: 'success' })
     } catch (err) {
       wx.hideLoading()
       wx.showToast({ title: err.message || '保存失败', icon: 'none' })

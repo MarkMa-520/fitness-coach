@@ -7,6 +7,10 @@
     "pages/coach/coach",
     "pages/coach-bind/coach-bind",
     "pages/plan-edit/plan-edit",
+    "pages/phase/phase",
+    "pages/phase-edit/phase-edit",
+    "pages/coach-apply/coach-apply",
+    "pages/coach-admin/coach-admin",
     "pages/exercise-picker/exercise-picker",
     "pages/assessment-edit/assessment-edit",
     "pages/assessment-list/assessment-list",
@@ -28,7 +32,7 @@
     "backgroundColor": "#F5F6F8",
     "backgroundTextStyle": "light",
     "navigationBarBackgroundColor": "#1A1A2E",
-    "navigationBarTitleText": "我的健身教练",
+    "navigationBarTitleText": "教练小本本",
     "navigationBarTextStyle": "white",
     "navigationStyle": "default"
   },
@@ -60,5 +64,6 @@
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "__usePrivacyCheck__": true
 }

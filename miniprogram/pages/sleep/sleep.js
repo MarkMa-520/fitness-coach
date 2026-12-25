@@ -41,6 +41,14 @@ function todayStr() {
   return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10)
 }
 
+function dayLabel(date) {
+  const today = todayStr()
+  if (date === today) return `今天 · ${date}`
+  const yesterday = new Date(Date.now() + 8 * 3600 * 1000 - 86400000).toISOString().slice(0, 10)
+  if (date === yesterday) return `昨天 · ${date}`
+  return date
+}
+
 Page({
   data: {
     bedTime: '23:00',
@@ -52,9 +60,14 @@ Page({
     qualityClass: qualityClass(7),
     qualityScores: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
     note: '',
+    today: todayStr(),
+    logDate: todayStr(),
+    logDateText: dayLabel(todayStr()),
+    filterDate: '',
     summary: { count: 0, avgDuration: 0, avgQuality: 0 },
     avgDurationText: '—',
     records: [],
+    filteredRecords: [],
     loading: false,
     saving: false
   },
@@ -65,6 +78,68 @@ Page({
       return
     }
     this.loadData()
+  },
+
+  onLogDateChange(e) {
+    const value = String(e.detail.value || '')
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return
+    if (value > todayStr()) return wx.showToast({ title: '不能记未来的睡眠', icon: 'none' })
+    const existing = this.data.records.find(item => item.date === value)
+    this.setData({ logDate: value, logDateText: dayLabel(value) })
+    if (existing) {
+      this.fillFromRecord(existing)
+      wx.showToast({ title: '已载入当晚记录，可修改后保存', icon: 'none' })
+    } else {
+      const bedTime = '23:00'
+      const wakeTime = '07:00'
+      const quality = 7
+      this.setData({ quality, qualityText: qualityText(quality), qualityClass: qualityClass(quality), note: '' })
+      this.recalc(bedTime, wakeTime)
+    }
+  },
+
+  fillFromRecord(record) {
+    if (!record) return
+    const bedTime = record.bedTime || '23:00'
+    const wakeTime = record.wakeTime || '07:00'
+    const quality = Number(record.quality) || 7
+    this.setData({
+      bedTime,
+      wakeTime,
+      quality,
+      qualityText: qualityText(quality),
+      qualityClass: qualityClass(quality),
+      note: record.note || ''
+    })
+    this.recalc(bedTime, wakeTime)
+  },
+
+  onRecordTap(e) {
+    const { id } = e.currentTarget.dataset
+    const record = this.data.records.find(item => item._id === id)
+    if (!record) return
+    this.setData({ logDate: record.date, logDateText: dayLabel(record.date) })
+    this.fillFromRecord(record)
+    wx.pageScrollTo({ scrollTop: 0, duration: 200 })
+  },
+
+  onFilterDateChange(e) {
+    const value = String(e.detail.value || '')
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return
+    this.setData({ filterDate: value })
+    this.applyFilter(this.data.records, value)
+  },
+
+  clearFilterDate() {
+    this.setData({ filterDate: '' })
+    this.applyFilter(this.data.records, '')
+  },
+
+  applyFilter(records, filterDate) {
+    const list = records || []
+    this.setData({
+      filteredRecords: filterDate ? list.filter(item => item.date === filterDate) : list
+    })
   },
 
   recalc(bedTime, wakeTime) {
@@ -98,7 +173,7 @@ Page({
     try {
       this.setData({ loading: true })
       const [records, summary] = await Promise.all([
-        api.sleep({ action: 'list', limit: 30 }),
+        api.sleep({ action: 'list', limit: 365 }),
         api.sleep({ action: 'summary' })
       ])
       const list = (records || []).map(item => ({
@@ -107,8 +182,10 @@ Page({
         qualityText: qualityText(item.quality),
         qualityClass: qualityClass(item.quality)
       }))
+      const filterDate = this.data.filterDate
       this.setData({
         records: list,
+        filteredRecords: filterDate ? list.filter(item => item.date === filterDate) : list,
         summary: summary || { count: 0, avgDuration: 0, avgQuality: 0 },
         avgDurationText: formatMinutes(summary && summary.avgDuration),
         loading: false
@@ -139,9 +216,10 @@ Page({
   async doSave(bedTime, wakeTime, durationMinutes, quality, note) {
     try {
       this.setData({ saving: true })
-      await api.sleep({ action: 'create', bedTime, wakeTime, quality, note, date: todayStr() })
-      wx.showToast({ title: '已记录睡眠', icon: 'success' })
-      this.setData({ note: '' })
+      const result = await api.sleep({ action: 'create', bedTime, wakeTime, quality, note, date: this.data.logDate })
+      wx.showToast({ title: result && result.updated ? '已更新当晚睡眠' : '已记录睡眠', icon: 'success' })
+      const today = todayStr()
+      this.setData({ note: '', logDate: today, logDateText: dayLabel(today) })
       await this.loadData()
     } catch (err) {
       console.error('saveSleep:', err)

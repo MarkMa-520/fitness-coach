@@ -1,0 +1,85 @@
+<!-- pages/coach-admin/coach-admin.wxml -->
+<view class="admin-page" wx:if="{{allowed}}">
+  <!-- 顶部统计 -->
+  <view class="admin-hero">
+    <text class="admin-hero-title">教练管理</text>
+    <text class="admin-hero-desc">审批新教练、停用或恢复账号。每个教练只能看到自己名下的会员与数据。</text>
+    <view class="admin-stats">
+      <view class="admin-stat"><text class="admin-stat-num">{{stats.total}}</text><text class="admin-stat-name">教练总数</text></view>
+      <view class="admin-stat"><text class="admin-stat-num warn">{{stats.pending}}</text><text class="admin-stat-name">待审核</text></view>
+      <view class="admin-stat"><text class="admin-stat-num">{{stats.active}}</text><text class="admin-stat-name">正常</text></view>
+      <view class="admin-stat"><text class="admin-stat-num muted">{{stats.disabled}}</text><text class="admin-stat-name">已停用</text></view>
+    </view>
+  </view>
+
+  <!-- 邀请码 -->
+  <view class="admin-section">
+    <view class="section-head">
+      <text class="section-title">邀请码</text>
+      <view class="invite-btn {{generating ? 'disabled' : ''}}" bindtap="onCreateInvite">{{generating ? '生成中...' : '+ 生成邀请码'}}</view>
+    </view>
+    <text class="section-tip">教练在「申请成为教练」页填入邀请码即可直接开通，一码一人，用后失效。</text>
+    <view class="invite-list" wx:if="{{unusedInvites.length > 0}}">
+      <view class="invite-item" wx:for="{{unusedInvites}}" wx:key="code">
+        <view class="invite-info">
+          <text class="invite-code">{{item.code}}</text>
+          <text class="invite-date">{{item.createdText}} 生成</text>
+        </view>
+        <view class="invite-actions">
+          <text class="invite-action" data-code="{{item.code}}" bindtap="onCopyInvite">复制</text>
+          <text class="invite-action danger" data-code="{{item.code}}" bindtap="onRevokeInvite">撤销</text>
+        </view>
+      </view>
+    </view>
+    <view class="invite-empty" wx:else>暂无可用的邀请码，点右上角生成一个发给教练。</view>
+  </view>
+
+  <!-- 教练列表 -->
+  <view class="admin-section">
+    <view class="section-head">
+      <text class="section-title">教练名单</text>
+    </view>
+    <view class="admin-tabs">
+      <view class="admin-tab {{activeTab === item.value ? 'active' : ''}}" wx:for="{{tabs}}" wx:key="value" data-tab="{{item.value}}" bindtap="onTabTap">
+        {{item.label}}{{item.value === 'pending' && stats.pending > 0 ? ' ' + stats.pending : ''}}
+      </view>
+    </view>
+
+    <view wx:if="{{loading}}" class="loading-wrap"><loading visible="{{true}}" text="加载中..." /></view>
+    <empty-state wx:elif="{{coaches.length === 0}}" icon="🧑‍🏫" title="暂无教练" description="{{activeTab === 'pending' ? '有教练提交申请后会出现在这里' : '邀请或审核通过教练后显示在这里'}}" />
+
+    <view class="coach-item" wx:for="{{coaches}}" wx:key="openid">
+      <view class="coach-top">
+        <image class="coach-avatar" src="{{item.avatar || '/assets/avatar.png'}}" mode="aspectFill" />
+        <view class="coach-main">
+          <view class="coach-name-row">
+            <text class="coach-name">{{item.nickName}}</text>
+            <text class="coach-tag admin" wx:if="{{item.isAdmin}}">管理员</text>
+            <text class="coach-tag self" wx:if="{{item.isSelf}}">我</text>
+          </view>
+          <text class="coach-sub">{{item.joinedText ? item.joinedText + ' 加入' : ''}}{{item.memberCount ? ' · 名下 ' + item.memberCount + ' 名会员' : ' · 暂无会员'}}</text>
+        </view>
+        <view class="status-badge {{item.status}}">{{item.statusText}}</view>
+      </view>
+      <view class="coach-actions" wx:if="{{!(item.isAdmin)}}">
+        <view class="coach-btn primary" wx:if="{{item.status === 'pending'}}" data-openid="{{item.openid}}" data-status="active" data-name="{{item.nickName}}" bindtap="onChangeStatus">通过审核</view>
+        <view class="coach-btn ghost" wx:if="{{item.status === 'disabled'}}" data-openid="{{item.openid}}" data-status="active" data-name="{{item.nickName}}" bindtap="onChangeStatus">恢复使用</view>
+        <view class="coach-btn danger" wx:if="{{item.status === 'active' && !item.isSelf}}" data-openid="{{item.openid}}" data-status="disabled" data-name="{{item.nickName}}" bindtap="onChangeStatus">停用账号</view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<view class="admin-page" wx:else>
+  <empty-state
+    wx:if="{{loading}}"
+    icon="⏳"
+    title="正在校验管理员身份"
+    description=""
+  />
+  <block wx:else>
+    <empty-state icon="🔒" title="仅管理员可访问" description="教练管理页只对平台管理员开放；如管理员身份刚变更，请重新登录" actionText="重新登录" bind:action="onRelogin" />
+  </block>
+</view>
+
+<privacy-popup />

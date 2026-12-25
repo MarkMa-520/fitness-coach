@@ -36,3 +36,5 @@
   </view>
   <view class="privacy">图片仅用于你的健身指导，提交后可在「体测单」查看。</view>
 </view>
+
+<privacy-popup />

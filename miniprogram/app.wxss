@@ -198,3 +198,38 @@ page {
 .safe-bottom {
   padding-bottom: calc(env(safe-area-inset-bottom) + 120rpx);
 }
+
+/* 历史回看：按日期查看工具条（训练/饮食/睡眠/身体数据/体测单共用） */
+.timeline-bar {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin: 8rpx 0 20rpx;
+  padding: 14rpx 20rpx;
+  background: #FFFFFF;
+  border-radius: 16rpx;
+}
+.timeline-picker {
+  padding: 10rpx 20rpx;
+  border-radius: 12rpx;
+  background: #F1F5F9;
+  color: #26324B;
+  font-size: 25rpx;
+  font-weight: 600;
+}
+.timeline-picker.active {
+  background: #E7EEFF;
+  color: #3355C8;
+}
+.timeline-count {
+  flex: 1;
+  font-size: 23rpx;
+  color: #8A94A6;
+}
+.timeline-clear {
+  padding: 10rpx 18rpx;
+  border-radius: 12rpx;
+  border: 1rpx solid #D7DDE8;
+  color: #5A6B7C;
+  font-size: 23rpx;
+}

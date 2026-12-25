@@ -1,5 +1,6 @@
 const { api } = require('../../utils/cloud')
 const { requireLogin, isLoggedIn, isCoach } = require('../../utils/auth')
+const { markReviewsRead } = require('../../utils/notify')
 const { getMetricDefinition, buildMetricSummary } = require('../../utils/body-metrics')
 
 Page({
@@ -35,6 +36,7 @@ Page({
     this.setData({ loading: true })
     try {
       const records = (await api.bodyData()) || []
+      markReviewsRead('assessment', records)
       const summary = buildMetricSummary(records, this.data.metricKey)
       const latestFeedback = (records || []).find(item => item.coachFeedback || item.feedback) || {}
       const dates = summary.history.map(item => item.date).filter(Boolean)

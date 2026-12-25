@@ -1,0 +1,57 @@
+<!-- pages/coach-apply/coach-apply.wxml -->
+<view class="apply-page">
+  <view class="apply-hero">
+    <text class="apply-hero-icon">🧑‍🏫</text>
+    <text class="apply-hero-title">教练入驻</text>
+    <text class="apply-hero-desc">每位教练拥有独立的学员和数据空间，互不可见。有邀请码可直接开通；没有邀请码可提交申请，由管理员审核。</text>
+  </view>
+
+  <!-- 填写申请 / 邀请码 -->
+  <view class="apply-card" wx:if="{{mode === 'form'}}">
+    <view class="apply-field">
+      <text class="apply-label">教练称呼</text>
+      <input class="apply-input" value="{{nickName}}" maxlength="20" placeholder="例如：王教练" bindinput="onNickInput" />
+    </view>
+    <view class="apply-field">
+      <text class="apply-label">邀请码（选填）</text>
+      <input class="apply-input code-input" value="{{inviteCode}}" maxlength="8" placeholder="有8位邀请码可直接开通" bindinput="onCodeInput" />
+      <text class="apply-hint">填对了邀请码会立即开通教练账号；留空则提交申请，等待管理员审核通过。</text>
+    </view>
+    <view class="apply-submit {{submitting ? 'disabled' : ''}}" bindtap="onSubmit">{{submitting ? '提交中...' : '提交申请'}}</view>
+  </view>
+
+  <!-- 审核中 -->
+  <view class="apply-card center" wx:elif="{{mode === 'pending'}}">
+    <view class="apply-status-icon">⏳</view>
+    <text class="apply-status-title">申请已提交，等待管理员审核</text>
+    <text class="apply-status-desc">管理员通过后，重新点「刷新审核状态」即可进入教练端。你的会员数据只对你自己可见。</text>
+    <view class="apply-btn primary" bindtap="onRefresh">{{refreshing ? '查询中...' : '刷新审核状态'}}</view>
+    <view class="apply-btn ghost" bindtap="onBackHome">先回首页</view>
+  </view>
+
+  <!-- 已通过 -->
+  <view class="apply-card center" wx:elif="{{mode === 'active'}}">
+    <view class="apply-status-icon">✅</view>
+    <text class="apply-status-title">教练账号已开通</text>
+    <text class="apply-status-desc">点击下方按钮进入教练工作台，开始建档、制定阶段方案与日常计划。</text>
+    <view class="apply-btn primary" bindtap="onEnterCoach">进入教练端</view>
+  </view>
+
+  <!-- 已停用 -->
+  <view class="apply-card center" wx:elif="{{mode === 'disabled'}}">
+    <view class="apply-status-icon">🚫</view>
+    <text class="apply-status-title">教练账号已停用</text>
+    <text class="apply-status-desc">账号已被管理员停用，名下会员数据仍保留。请联系管理员恢复后再登录。</text>
+    <view class="apply-btn ghost" bindtap="onBackHome">返回首页</view>
+  </view>
+
+  <!-- 当前微信已是会员账号 -->
+  <view class="apply-card center" wx:else>
+    <view class="apply-status-icon">👤</view>
+    <text class="apply-status-title">当前微信已是会员账号</text>
+    <text class="apply-status-desc">同一个微信不能同时作为会员和教练。请使用教练本人的微信重新进入小程序申请。</text>
+    <view class="apply-btn ghost" bindtap="onBackHome">返回会员首页</view>
+  </view>
+</view>
+
+<privacy-popup />

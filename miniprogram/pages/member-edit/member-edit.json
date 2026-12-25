@@ -1,1 +1,6 @@
-{"navigationBarTitleText":"会员资料"}
+{
+  "navigationBarTitleText": "会员资料",
+  "usingComponents": {
+    "privacy-popup": "/components/privacy-popup/privacy-popup"
+  }
+}

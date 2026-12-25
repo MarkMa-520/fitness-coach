@@ -1,7 +1,8 @@
 {
   "usingComponents": {
     "loading": "/components/loading/loading",
-    "empty-state": "/components/empty-state/empty-state"
+    "empty-state": "/components/empty-state/empty-state",
+    "privacy-popup": "/components/privacy-popup/privacy-popup"
   },
   "enablePullDownRefresh": true,
   "backgroundTextStyle": "dark"

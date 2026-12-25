@@ -75,9 +75,17 @@
     <view wx:if="{{hasData}}" class="history-card">
       <view class="section-heading">
         <text class="section-title">历史体测</text>
-        <text class="section-count">{{records.length}} 次记录</text>
+        <text class="section-count">共 {{records.length}} 次记录</text>
       </view>
-      <view wx:for="{{records}}" wx:key="_id" class="history-row">
+      <view class="timeline-bar">
+        <picker mode="date" value="{{filterDate || today}}" end="{{today}}" bindchange="onFilterDateChange">
+          <view class="timeline-picker {{filterDate ? 'active' : ''}}">{{filterDate ? filterDate : '按日期回看'}} ▾</view>
+        </picker>
+        <text class="timeline-count">{{filteredRecords.length}} 条{{filterDate ? ' · 当天' : ' · 全部'}}</text>
+        <view class="timeline-clear" wx:if="{{filterDate}}" bindtap="clearFilterDate">全部</view>
+      </view>
+      <view class="history-empty" wx:if="{{filteredRecords.length === 0}}">这一天没有体测记录。</view>
+      <view wx:for="{{filteredRecords}}" wx:key="_id" class="history-row">
         <view class="history-date">{{item.date}}</view>
         <view class="history-values">
           <text>{{item.weight || '--'}} kg</text>

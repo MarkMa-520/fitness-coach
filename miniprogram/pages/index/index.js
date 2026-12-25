@@ -1,6 +1,15 @@
 const { api } = require('../../utils/cloud')
 const { isLoggedIn, isCoach, getCurrentUser } = require('../../utils/auth')
+const { refreshBadge } = require('../../utils/notify')
 const { formatDuration } = require('../../utils/format')
+
+function formatPhasePeriod(phase) {
+  if (!phase) return ''
+  const s = phase.startDate || ''
+  const e = phase.endDate || ''
+  if (s && e) return `${s} ~ ${e}`
+  return s ? `${s} 开始` : (e ? `至 ${e}` : '')
+}
 
 function formatSleepMinutes(minutes) {
   const m = Number(minutes) || 0
@@ -16,9 +25,14 @@ Page({
     isCoach: false, isLoggedIn: false, userInfo: null, choosingRole: false, loggingIn: false,
     dashboard: null, bound: false, loading: false, recommendExercises: [],
     greetingName: '健身伙伴',
-    sleepDurationText: '', sleepAvgText: '', sleepQualityClass: ''
+    sleepDurationText: '', sleepAvgText: '', sleepQualityClass: '',
+    phasePeriodText: ''
   },
-  onShow() { this.refresh() },
+  onShow() {
+    this.refresh()
+    // 静默刷新「我的」tab 红点（不阻塞首页渲染）
+    refreshBadge()
+  },
   async refresh() {
     const loggedIn = isLoggedIn()
     const coach = isCoach()
@@ -56,6 +70,7 @@ Page({
         sleepDurationText: latestSleep ? formatSleepMinutes(latestSleep.durationMinutes) : '',
         sleepAvgText: sleep.count ? formatSleepMinutes(sleep.avgDuration) : '',
         sleepQualityClass,
+        phasePeriodText: formatPhasePeriod(dashboard.phase),
         loading: false
       })
     } catch (err) {
@@ -72,9 +87,15 @@ Page({
     wx.showLoading({ title: '登录中...', mask: true })
     try {
       const { loginAs } = require('../../utils/auth')
-      await loginAs(role)
+      const result = await loginAs(role)
       wx.hideLoading()
+      if (role === 'coach' && result && (result.needApply || result.pending)) {
+        this.setData({ loggingIn: false, choosingRole: false })
+        wx.navigateTo({ url: '/pages/coach-apply/coach-apply' })
+        return
+      }
       await this.refresh()
+      refreshBadge()
       wx.showToast({ title: role === 'coach' ? '教练端已就绪' : '会员端已就绪', icon: 'success' })
     } catch (err) {
       wx.hideLoading()
@@ -95,6 +116,11 @@ Page({
     if (isCoach()) return wx.navigateTo({ url: '/pages/coach/coach' })
     if (!this.data.bound) return wx.navigateTo({ url: '/pages/coach-bind/coach-bind' })
     wx.navigateTo({ url: '/pages/plan/plan' })
+  },
+  onPhaseTap() {
+    if (!isLoggedIn()) return this.onLoginTap()
+    if (!isCoach() && !this.data.bound) return wx.navigateTo({ url: '/pages/coach-bind/coach-bind' })
+    wx.navigateTo({ url: '/pages/phase/phase?tab=active' })
   },
   onCreatePlan() {
     if (!isLoggedIn()) return this.onLoginTap()

@@ -1,0 +1,47 @@
+<!-- components/privacy-popup/privacy-popup.wxml -->
+<view wx:if="{{visible}}" class="pp-root" catchtouchmove="noop">
+  <view class="pp-mask"></view>
+  <view class="pp-sheet">
+    <view class="pp-head">
+      <view class="pp-logo">
+        <view class="pp-logo-ring"></view>
+        <view class="pp-logo-line"></view>
+      </view>
+      <view class="pp-head-text">
+        <text class="pp-title">同意隐私保护指引</text>
+        <text class="pp-sub">教练小本本 · 只用于训练记录与点评</text>
+      </view>
+    </view>
+
+    <view class="pp-body">
+      <text class="pp-lead">为了给你提供训练计划、体测与饮食点评服务，在你使用对应功能时，我们会申请：</text>
+      <view class="pp-list">
+        <view class="pp-item">
+          <text class="pp-key">头像与昵称</text>
+          <text class="pp-val">展示你的身份，方便教练与会员相互识别</text>
+        </view>
+        <view class="pp-item">
+          <text class="pp-key">照片与视频</text>
+          <text class="pp-val">上传体测单、饮食打卡照片，设置头像</text>
+        </view>
+        <view class="pp-item">
+          <text class="pp-key">摄像头</text>
+          <text class="pp-val">拍摄体测单与饮食打卡照片</text>
+        </view>
+        <view class="pp-item">
+          <text class="pp-key">剪切板</text>
+          <text class="pp-val">复制教练联系方式或会员绑定码</text>
+        </view>
+      </view>
+      <view class="pp-contract" bindtap="openContract">
+        <text class="pp-contract-text">查看完整{{contractName}}</text>
+      </view>
+    </view>
+
+    <view class="pp-actions">
+      <button class="pp-btn pp-btn-ghost" bindtap="onDisagree">暂不同意</button>
+      <button id="agree-btn" class="pp-btn pp-btn-primary" open-type="agreePrivacyAuthorization" bindagreeprivacyauthorization="onAgree">同意并继续</button>
+    </view>
+    <text class="pp-tip">不同意不影响浏览，但无法使用拍照、选图、复制等功能</text>
+  </view>
+</view>

@@ -47,7 +47,7 @@ Page({
 
   updateTitle(tab) {
     const title = this.data.isCoach
-      ? (tab === 'draft' ? '计划草稿箱' : '教练计划管理')
+      ? (tab === 'draft' ? '日常计划草稿' : '日常训练计划')
       : '训练计划'
     wx.setNavigationBarTitle({ title })
   },

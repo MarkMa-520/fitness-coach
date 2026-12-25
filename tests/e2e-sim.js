@@ -243,10 +243,21 @@ async function run(label, fn) {
 async function main() {
   const S = {}
   console.log('\n=== A. 身份注册与教练建档 ===')
-  await run('A1 教练注册为 coach', async () => {
+  await run('A0 管理员预置已开通教练账号', async () => {
+    harness.db.profiles.push({
+      owner_id: COACH, role: 'coach',
+      data: { nickName: '王教练', status: 'active', isAdmin: true },
+      updated_at: new Date().toISOString()
+    })
+  })
+  await run('A1 教练不能自助注册，必须走邀请码或审核', async () => {
     harness.setIdentity(COACH)
-    const r = await api.login({ action: 'register', role: 'coach', nickName: '王教练' })
+    let msg = ''
+    try { await api.login({ action: 'register', role: 'coach', nickName: '王教练' }) } catch (e) { msg = e.message }
+    assert.match(msg, /申请成为教练/)
+    const r = await api.login()
     assert.strictEqual(r.role, 'coach')
+    assert.strictEqual(r.status, 'active')
   })
   await run('A2 会员注册为 member', async () => {
     harness.setIdentity(MEMBER)
@@ -395,8 +406,7 @@ async function main() {
     const d = await api.dashboard()
     assert.strictEqual(d.latestAssessment.weight, 70)
     assert.strictEqual(d.latestAssessment.coachFeedback, '体脂下降，继续保持力量训练')
-    assert.strictEqual(d.feedback.source, 'assessment_upload')
-    assert.strictEqual(d.feedback.coachFeedback, '收到，马上录入数值')
+    assert.strictEqual(d.feedback.coachFeedback, '体脂下降，继续保持力量训练')
   })
   await run('C11 教练会员列表体测次数与最新体重更新', async () => {
     harness.setIdentity(COACH)
@@ -443,7 +453,7 @@ async function main() {
     assert.strictEqual(row.meal, '午餐', 'meal 丢失')
     assert.strictEqual(row.content, '鸡胸肉 + 糙米', 'content 丢失')
     assert.strictEqual(row.fileID, 'file-diet-1', 'fileID 丢失')
-    assert.strictEqual(row.date, '2026-12-24', 'date 丢失')
+    assert.strictEqual(row.date, S.diet.date, 'date 丢失')
   })
   await run('D6 会员饮食打卡页回读点评与原内容', async () => {
     harness.setIdentity(MEMBER)
@@ -619,15 +629,16 @@ async function main() {
   console.log('\n=== J. 会员睡眠记录 ===')
   await run('J1 跨天自动计算睡眠时长（23:30→07:00 = 450 分钟）', async () => {
     harness.setIdentity(MEMBER)
-    const rec = await api.sleep({ action: 'create', bedTime: '23:30', wakeTime: '07:00', quality: 8, note: '睡得还行' })
+    const res = await api.sleep({ action: 'create', bedTime: '23:30', wakeTime: '07:00', quality: 8, note: '睡得还行', date: '2026-12-23' })
+    const rec = res.record
     assert.strictEqual(rec.durationMinutes, 450)
     assert.strictEqual(rec.quality, 8)
     S.sleepId = rec._id
   })
   await run('J2 非跨天同样自动计算时长（13:00→14:20 = 80 分钟）', async () => {
     harness.setIdentity(MEMBER)
-    const rec = await api.sleep({ action: 'create', bedTime: '13:00', wakeTime: '14:20', quality: 6 })
-    assert.strictEqual(rec.durationMinutes, 80)
+    const res = await api.sleep({ action: 'create', bedTime: '13:00', wakeTime: '14:20', quality: 6, date: '2026-12-22' })
+    assert.strictEqual(res.record.durationMinutes, 80)
   })
   await run('J3 睡眠质量自评必须在 1~10 分之间', async () => {
     harness.setIdentity(MEMBER)
@@ -840,10 +851,10 @@ async function main() {
     assert.match(planJs, /COACH_TABS/)
     assert.match(planJs, /MEMBER_TABS/)
     assert.match(planWxml, /审核发布/)
-    assert.match(planWxml, /草稿箱为空/)
+    assert.match(planWxml, /日常计划草稿为空/)
     const coachWxml = fs.readFileSync(path.join(ROOT, 'miniprogram', 'pages', 'coach', 'coach.wxml'), 'utf8')
     const profileJs = fs.readFileSync(path.join(ROOT, 'miniprogram', 'pages', 'profile', 'profile.js'), 'utf8')
-    assert.match(coachWxml, /计划草稿箱/)
+    assert.match(coachWxml, /日常计划草稿/)
     assert.doesNotMatch(profileJs, /switchTab\(\{ url: '\/pages\/plan\/plan'/)
   })
   await run('I 动作编辑卡片支持重量 / RM 且双端展示', async () => {
@@ -905,11 +916,11 @@ async function main() {
     assert.match(planWxml, /catchtap="onViewDetail"/)
     assert.match(planJs, /workout-data\/workout-data\?planId=/)
     assert.match(workoutJs, /onLoad\(options = \{\}\)/)
-    assert.match(workoutJs, /prefill\.workoutName = planName/)
-    assert.match(workoutJs, /prefill\.duration = planDuration/)
+    assert.match(workoutJs, /init\.workoutName = planName/)
+    assert.match(workoutJs, /init\.duration = planDuration/)
     assert.match(workoutJs, /formatDateWithWeekday/)
     assert.match(workoutWxml, /ratingScores/)
-    assert.match(workoutWxml, /保存并提交打卡/)
+    assert.match(workoutWxml, /保存训练记录/)
     assert.match(workoutWxml, /教练点评/)
   })
   await run('K4 教练端会员档案页展示睡眠情况', async () => {
@@ -954,8 +965,8 @@ async function main() {
     const wxml = fs.readFileSync(path.join(ROOT, 'miniprogram', 'pages', 'profile', 'profile.wxml'), 'utf8')
     const js = fs.readFileSync(path.join(ROOT, 'miniprogram', 'pages', 'profile', 'profile.js'), 'utf8')
     assert.match(wxml, /教练工作台/)
-    assert.match(wxml, /计划草稿箱/)
-    assert.match(wxml, /计划管理/)
+    assert.match(wxml, /日常计划草稿箱/)
+    assert.match(wxml, /阶段方案/)
     assert.match(wxml, /我的记录/)
     assert.match(wxml, /statusText/)
     assert.match(js, /教练已点评/)

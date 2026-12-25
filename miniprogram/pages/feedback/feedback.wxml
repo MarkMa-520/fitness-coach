@@ -86,10 +86,50 @@
       <text class="contact-text muted">对方未留联系方式</text>
     </view>
 
+    <view class="item-reply" wx:if="{{item.replyText}}">
+      <view class="reply-head">
+        <text class="reply-label">{{isCoach ? '我的回复' : '回复'}}</text>
+        <text class="reply-time" wx:if="{{item.replyTimeText}}">{{item.replyTimeText}}</text>
+      </view>
+      <text class="reply-text">{{item.replyText}}</text>
+    </view>
+    <view class="item-reply-hint" wx:elif="{{!isCoach}}">对方回复后会显示在这里，可下拉刷新查看</view>
+
     <view class="item-actions" wx:if="{{isCoach}}">
+      <view class="action-btn" data-id="{{item._id}}" bindtap="onOpenReply">{{item.replyText ? '修改回复' : '回复'}}</view>
       <view class="action-btn {{item.resolved ? '' : 'primary'}}" data-id="{{item._id}}" data-resolved="{{item.resolved}}" bindtap="onToggleStatus">
         {{item.resolved ? '重新打开' : '标记已处理'}}
       </view>
     </view>
   </view>
 </view>
+
+<!-- 教练回复弹层 -->
+<view class="sheet-mask" wx:if="{{replyOpen}}" catchtap="onCloseReply">
+  <view class="sheet" catchtap="noop">
+    <view class="sheet-head">
+      <text class="sheet-title">回复反馈</text>
+      <text class="sheet-close" bindtap="onCloseReply">关闭</text>
+    </view>
+    <view class="sheet-quote" wx:if="{{replyTarget}}">
+      <text class="sheet-quote-label">对方内容</text>
+      <text class="sheet-quote-text">{{replyTarget}}</text>
+    </view>
+    <textarea
+      class="sheet-textarea"
+      value="{{replyContent}}"
+      maxlength="300"
+      auto-height
+      placeholder="写下你的回复，比如：已收到，下个版本会优化这个页面……"
+      bindinput="onReplyInput"
+    />
+    <view class="sheet-count">{{replyContent.length}} / 300</view>
+    <view class="sheet-tip">发送后，对方在自己的「意见反馈」列表里能看到回复，同时这条反馈会自动标记为「已处理」。</view>
+    <view class="sheet-actions">
+      <view class="sheet-btn ghost" bindtap="onCloseReply">取消</view>
+      <view class="sheet-btn primary {{replySaving ? 'disabled' : ''}}" bindtap="onReplySubmit">{{replySaving ? '发送中...' : '发送回复'}}</view>
+    </view>
+  </view>
+</view>
+
+<privacy-popup />
