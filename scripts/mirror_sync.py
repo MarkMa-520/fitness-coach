@@ -880,7 +880,7 @@ def cmd_push_cloud(client, args):
         c_row = cr_by_id.get(rid)
         cloud_data = (c_row or {}).get("data") or {}
         mirror_ts = fval(row, "updated_at")
-        cloud_ts = str(cloud_data.get("updatedAt") or c_row.get("created_at") or "")
+        cloud_ts = str(cloud_data.get("updatedAt") or (c_row or {}).get("created_at") or "")
 
         # 云端已确认/发布：以云端为准，回写镜像，不推送
         if c_row and is_published(cloud_data, kind):
