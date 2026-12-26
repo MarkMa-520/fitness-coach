@@ -63,7 +63,9 @@ Page({
       },
       fail: (err) => {
         console.error('chooseMedia fail:', err)
-        wx.showModal({ title: '选择图片失败', content: (err && err.errMsg) || '请重新选择 JPG/PNG 图片', showCancel: false })
+        const { isMediaCancel, mediaErrorText } = require('../../utils/media')
+        if (isMediaCancel(err)) return
+        wx.showModal({ title: '选择图片失败', content: mediaErrorText(err), showCancel: false })
       }
     })
   },

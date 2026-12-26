@@ -134,8 +134,10 @@ Page({
       images.push(fileID)
       this.setData({ 'form.images': images })
     } catch (err) {
-      console.error('upload image:', err)
-      wx.showToast({ title: '上传失败', icon: 'none' })
+      console.error('chooseMedia fail:', err)
+      const { isMediaCancel, mediaErrorText } = require('../../utils/media')
+      if (isMediaCancel(err)) return
+      wx.showModal({ title: '选择图片失败', content: mediaErrorText(err), showCancel: false })
     }
   },
 
