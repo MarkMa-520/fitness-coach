@@ -5,6 +5,7 @@
 import argparse
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -74,7 +75,7 @@ class MockCloud:
             return [{"id": parameters[1]}]
         if sql.startswith("INSERT INTO records"):
             self.inserts.append(("records", parameters))
-            rid = str(9000 + len(self.inserts))
+            rid = str(9000 + sum(1 for t, _ in self.inserts if t == "records"))
             self.records.append({"id": rid, "owner_id": parameters[0], "kind": parameters[1],
                                  "member_id": parameters[2], "data": json.loads(parameters[3]),
                                  "created_at": parameters[4]})
@@ -92,12 +93,17 @@ class MirrorSyncTest(unittest.TestCase):
     def setUp(self):
         self.orig_report = m.write_report
         self.orig_cloud = m.CloudClient
+        self.orig_payload = m.PAYLOAD_PATH
+        self.tmpdir = tempfile.TemporaryDirectory(prefix="mirror_sync_test_")
+        m.PAYLOAD_PATH = Path(self.tmpdir.name) / "cloud_payload.json"
         m.write_report = lambda report: None
         self.reports = []
 
     def tearDown(self):
         m.write_report = self.orig_report
         m.CloudClient = self.orig_cloud
+        m.PAYLOAD_PATH = self.orig_payload
+        self.tmpdir.cleanup()
 
     def test_w1_full_replaces_snapshot_and_keeps_ai(self):
         members = [
@@ -207,6 +213,36 @@ class MirrorSyncTest(unittest.TestCase):
         self.assertTrue(all(m.fval(r, "sync_state") == "synced" for r in fake.tables[m.TABLE_MEMBERS]))
         self.assertEqual(m.fval(fake.tables[m.TABLE_RECORDS][0], "mini_record_id"), "9001")
         self.assertEqual(m.fval(fake.tables[m.TABLE_RECORDS][2], "origin"), "workbuddy")
+
+    def test_feishu_real_response_shape(self):
+        """真实飞书响应：token 在顶层、文本字段是 [{"text":...}] 数组。"""
+        client = m.FeishuClient.__new__(m.FeishuClient)
+        client.secret = "dummy"
+        client.token = ""
+        client.request = lambda method, path, body=None, retry=3: {
+            "code": 0, "tenant_access_token": "t-real", "expire": 7200
+        }
+        self.assertEqual(client.get_token(), "t-real")
+        self.assertEqual(client.token, "t-real")
+
+        self.assertEqual(m.field_text([{"text": "snapshot", "type": "text"}]), "snapshot")
+        self.assertEqual(m.field_text([{"text": "a"}, {"text": "b"}]), "ab")
+        self.assertEqual(m.field_text({"name": "马可"}), "马可")
+        row = {"record_id": "rx", "fields": {
+            "sync_state": [{"text": "snapshot", "type": "text"}],
+            "origin": [{"text": "snapshot", "type": "text"}],
+            "member_id": [{"text": "member-A", "type": "text"}],
+        }}
+        self.assertEqual(m.fval(row, "sync_state"), "snapshot")
+        self.assertTrue(m.is_snapshot(row))
+        self.assertFalse(m.is_pending_push(row))
+        pending = {"record_id": "ry", "fields": {
+            "sync_state": [{"text": "pending_push", "type": "text"}],
+            "origin": [{"text": "ai", "type": "text"}],
+        }}
+        self.assertTrue(m.is_pending_push(pending))
+        self.assertTrue(m.is_ai_row(pending))
+        self.assertFalse(m.is_snapshot(pending))
 
 
 if __name__ == "__main__":

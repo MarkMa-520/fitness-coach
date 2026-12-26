@@ -116,7 +116,7 @@ class FeishuClient:
                 raise FeishuError("NETWORK", str(e), path)
             code = result.get("code", 0)
             if code == 0:
-                return result.get("data", {})
+                return result["data"] if "data" in result else result
             if code in (99991663, 99991665, 99991661) and path.startswith("/auth/"):
                 raise FeishuError(code, result.get("msg", ""), path)
             if code == 99991663 and self.token:
@@ -235,9 +235,16 @@ def fetch_cloud_payload(cloud, save=True):
 
 
 def field_text(value):
+    """飞书 Bitable 文本字段可能返回 [{"text":"...","type":"text"}]，需解包。"""
     if value is None:
         return ""
-    if isinstance(value, (dict, list)):
+    if isinstance(value, list):
+        return "".join(field_text(v) for v in value)
+    if isinstance(value, dict):
+        if "text" in value:
+            return str(value.get("text") or "")
+        if "name" in value:
+            return str(value.get("name") or "")
         return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
     return str(value)
 
