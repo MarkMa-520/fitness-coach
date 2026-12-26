@@ -144,17 +144,22 @@ class FeishuClient:
         return {item["field_name"]: item.get("type", 1) for item in data.get("items", [])}
 
     def list_records(self, table_id):
-        path = "/bitable/v1/apps/%s/tables/%s/records/search" % (APP_TOKEN, table_id)
-        rows, page_token = [], ""
+        """GET /records 分页读取；POST /records/search 在本表会返回重复 page_token 导致死循环。"""
+        path = "/bitable/v1/apps/%s/tables/%s/records" % (APP_TOKEN, table_id)
+        rows, page_token, seen_tokens = [], "", set()
         while True:
-            body = {"page_size": 100}
-            if page_token:
-                body["page_token"] = page_token
-            data = self.request("POST", path, body)
-            rows.extend(data.get("items", []))
-            page_token = data.get("page_token", "")
-            if not page_token or not data.get("has_more"):
+            if page_token in seen_tokens:
                 break
+            seen_tokens.add(page_token)
+            url = path + "?page_size=100"
+            if page_token:
+                url += "&page_token=" + urllib.parse.quote(page_token)
+            data = self.request("GET", url)
+            rows.extend(data.get("items", []))
+            next_token = data.get("page_token", "")
+            if not next_token or not data.get("has_more"):
+                break
+            page_token = next_token
         return rows
 
     def batch_create(self, table_id, records):
@@ -247,6 +252,16 @@ def field_text(value):
             return str(value.get("name") or "")
         return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
     return str(value)
+
+
+def fields_equal(existing_fields, new_fields):
+    """增量拉取时跳过无实质变化的更新，避免无意义批量写入。"""
+    for k, v in new_fields.items():
+        if k in ("last_sync_at", "updated_at"):
+            continue
+        if field_text(existing_fields.get(k, "")) != field_text(v):
+            return False
+    return True
 
 
 def strip_images(obj, flags=None):
@@ -553,6 +568,32 @@ def cmd_fetch_cloud(args):
     return payload
 
 
+def cmd_dedupe(client, args):
+    """清理镜像记录表中 mini_record_id 重复的行（保留每组最早一条，AI/pending_push 不动）。"""
+    rows = client.list_records(TABLE_RECORDS)
+    groups = {}
+    for row in rows:
+        if is_ai_row(row) or is_pending_push(row):
+            continue
+        key = fval(row, "mini_record_id")
+        if not key:
+            continue
+        groups.setdefault(key, []).append(row)
+    to_delete = []
+    for key, group in groups.items():
+        if len(group) <= 1:
+            continue
+        group.sort(key=lambda r: (fval(r, "created_at"), r["record_id"]))
+        to_delete.extend(r["record_id"] for r in group[1:])
+    if to_delete:
+        client.batch_delete(TABLE_RECORDS, to_delete)
+    final = client.list_records(TABLE_RECORDS)
+    out = {"run_at": now_iso(), "status": "ok", "direction": "dedupe",
+           "duplicates_deleted": len(to_delete), "mirror_records": len(final)}
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return out
+
+
 def cmd_probe(client, args):
     mf = client.fields(TABLE_MEMBERS)
     rf = client.fields(TABLE_RECORDS)
@@ -632,13 +673,15 @@ def cmd_sync(client, args, full):
     # 2) upsert 会员
     m_create, m_update = [], []
     for row in cloud_members:
-        mid = row.get("id") or ""
+        mid = str(row.get("id") or "")
         existing = m_by_id.get(mid)
         if existing and is_ai_row(existing) and not full:
             report["members"]["skipped_ai"] += 1
             continue
         fields = build_member_fields(row, claims_map, now, mf, warnings)
         if existing:
+            if not full and fields_equal(existing.get("fields") or {}, fields):
+                continue
             m_update.append((existing["record_id"], fields))
         else:
             m_create.append(fields)
@@ -652,7 +695,7 @@ def cmd_sync(client, args, full):
     # 3) upsert 记录
     r_create, r_update = [], []
     for row in cloud_records:
-        rid = row.get("id") or ""
+        rid = str(row.get("id") or "")
         existing = r_by_id.get(rid)
         if existing and is_ai_row(existing) and not full:
             c_row = cloud_r_by_id.get(rid)
@@ -667,6 +710,8 @@ def cmd_sync(client, args, full):
             continue
         fields = build_record_fields(row, name_map, now, rf, warnings)
         if existing:
+            if not full and fields_equal(existing.get("fields") or {}, fields):
+                continue
             r_update.append((existing["record_id"], fields))
         else:
             r_create.append(fields)
@@ -955,7 +1000,7 @@ def name_map_from_rows(mrows):
 def main():
     parser = argparse.ArgumentParser(description="WorkBuddy cloud <-> 飞书镜像表 同步桥")
     parser.add_argument("command", choices=["probe", "full", "pull", "push-draft", "push-ack",
-                                            "fetch-cloud", "full-sync", "pull-cloud", "push-cloud"])
+                                            "fetch-cloud", "full-sync", "pull-cloud", "push-cloud", "dedupe"])
     parser.add_argument("--payload", default="", help="cloud_payload.json 路径")
     parser.add_argument("--ack", default="", help="push_ack.json 路径")
     args = parser.parse_args()
@@ -988,6 +1033,8 @@ def main():
             cmd_pull_cloud(client, args)
         elif args.command == "push-cloud":
             cmd_push_cloud(client, args)
+        elif args.command == "dedupe":
+            cmd_dedupe(client, args)
         return 0
     except Exception as e:
         log_error(args.command, e)

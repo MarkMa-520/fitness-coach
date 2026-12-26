@@ -214,6 +214,31 @@ class MirrorSyncTest(unittest.TestCase):
         self.assertEqual(m.fval(fake.tables[m.TABLE_RECORDS][0], "mini_record_id"), "9001")
         self.assertEqual(m.fval(fake.tables[m.TABLE_RECORDS][2], "origin"), "workbuddy")
 
+    def test_pull_idempotent_with_int_cloud_id(self):
+        """云端 records.id 是 int，镜像 mini_record_id 是文本；无变化时应零写入。"""
+        data = {"date": "2026-12-25", "meal": "午餐", "content": "鸡胸肉", "reviewed": True}
+        cloud_row = {"id": 10, "owner_id": "wx:coach", "kind": "diet", "member_id": "member-A",
+                     "data": data, "created_at": "2026-12-25T00:00:00Z"}
+        initial_rec = m.build_record_fields(
+            {"id": 10, "owner_id": "wx:coach", "kind": "diet", "member_id": "member-A",
+             "data": data, "created_at": "2026-12-25T00:00:00Z"},
+            {"member-A": "马可"}, "2026-12-25T09:00:00+08:00", {}, [])
+        fake = MockFeishu(
+            members=[{"record_id": "m1", "fields": {"member_id": "member-A", "name": "马可",
+                                                     "sync_state": "synced", "origin": "workbuddy",
+                                                     "data": json.dumps({"name": "马可"}, ensure_ascii=False)}}],
+            records=[{"record_id": "r1", "fields": initial_rec}],
+        )
+        p = m.PAYLOAD_PATH
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"members": [], "records": [cloud_row], "member_claims": []}, ensure_ascii=False),
+                     encoding="utf-8")
+        report = m.cmd_sync(fake, argparse.Namespace(payload=str(p)), full=False)
+        self.assertEqual(report["records"]["created"], 0)
+        self.assertEqual(report["records"]["updated"], 0)
+        self.assertEqual(report["records"]["mirror"], 1)
+        self.assertEqual(report["members"]["mirror"], 1)
+
     def test_feishu_real_response_shape(self):
         """真实飞书响应：token 在顶层、文本字段是 [{"text":...}] 数组。"""
         client = m.FeishuClient.__new__(m.FeishuClient)
@@ -243,6 +268,25 @@ class MirrorSyncTest(unittest.TestCase):
         self.assertTrue(m.is_pending_push(pending))
         self.assertTrue(m.is_ai_row(pending))
         self.assertFalse(m.is_snapshot(pending))
+
+    def test_list_records_pagination_no_infinite_loop(self):
+        """GET /records 分页；page_token 重复时必须停止，不能重复追加行。"""
+        client = m.FeishuClient.__new__(m.FeishuClient)
+        pages = [
+            {"items": [{"record_id": "r1"}, {"record_id": "r2"}], "has_more": True, "page_token": "tok2"},
+            {"items": [{"record_id": "r3"}], "has_more": True, "page_token": "tok2"},
+        ]
+        calls = []
+
+        def fake_request(method, path, body=None, retry=3):
+            calls.append((method, path))
+            return pages[min(len(calls) - 1, len(pages) - 1)]
+
+        client.request = fake_request
+        rows = client.list_records(m.TABLE_RECORDS)
+        self.assertEqual([r["record_id"] for r in rows], ["r1", "r2", "r3"])
+        self.assertEqual(len(calls), 2)
+        self.assertTrue(all(method == "GET" and "/records?" in path for method, path in calls))
 
 
 if __name__ == "__main__":
